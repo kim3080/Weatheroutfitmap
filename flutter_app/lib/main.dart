@@ -1048,6 +1048,36 @@ class _MainScreenState extends State<MainScreen> {
   // ==========================================
   // 🏠 [탭 0] 홈 화면 (OOTD) - 진짜 데이터 연동
   // ==========================================
+  Widget _buildErrorView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+            const SizedBox(height: 12),
+            Text(
+              _errorMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.red, fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: fetchWeatherData,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('다시 시도'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHomeScreen() {
     // ⭐️ 오늘 날짜 가져오기 (intl 패키지 사용)
     String todayDate = DateFormat('yyyy년 M월 d일').format(DateTime.now());
@@ -1059,13 +1089,7 @@ class _MainScreenState extends State<MainScreen> {
     }
 
     if (_errorMessage.isNotEmpty) {
-      return Center(
-        child: Text(
-          _errorMessage,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.red),
-        ),
-      );
+      return _buildErrorView();
     }
 
     return RefreshIndicator(
@@ -1240,13 +1264,7 @@ class _MainScreenState extends State<MainScreen> {
     }
 
     if (_errorMessage.isNotEmpty) {
-      return Center(
-        child: Text(
-          _errorMessage,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.red),
-        ),
-      );
+      return _buildErrorView();
     }
 
     return ListView(
@@ -3821,11 +3839,10 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
                         ),
                       ),
                       onPressed: () {
-                        // TODO: 카카오 우편번호 API 연동
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              '우편번호 검색 API를 연동해주세요 (카카오 주소 API 권장)',
+                              '우편번호 검색 기능은 준비 중입니다. 주소를 직접 입력해 주세요.',
                             ),
                           ),
                         );

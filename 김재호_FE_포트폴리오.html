@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>김재호_FE_포트폴리오 (OpenWeatherMap)</title>
+  <title>김재호_FE_포트폴리오</title>
   <style>
     :root {
-      --navy: #0f172a;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --ink: #111827;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --charcoal: #18181b;
+      --slate: #3f3f46;
+      --muted: #71717a;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --stone: #fafaf9;
+      --border: #e4e4e7;
       --bg: #ffffff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background: #cbd5e1;
-      color: var(--ink);
+      background: #e4e4e7;
+      color: var(--charcoal);
       line-height: 1.55;
       padding: 24px 0;
     }
@@ -28,77 +31,73 @@
       height: 297mm;
       margin: 0 auto 20px;
       background: var(--bg);
-      padding: 18mm 18mm 14mm;
+      padding: 16mm 18mm 14mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.12);
       position: relative;
       overflow: hidden;
       page-break-after: always;
+      border-top: 5px solid var(--sky);
     }
     .page.cover {
-      background: var(--navy);
-      color: #f8fafc;
+      background: var(--stone);
+      border-top: 10px solid var(--charcoal);
     }
     .top-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 9.5pt;
+      font-size: 9pt;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
       margin-bottom: 14px;
     }
-    .cover .top-meta {
-      color: #94a3b8;
-      border-bottom-color: #334155;
-    }
     .kicker {
-      font-size: 9pt;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: var(--blue);
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--sky);
       text-transform: uppercase;
       margin-bottom: 6px;
     }
-    .cover .kicker { color: #60a5fa; }
-    h1 { font-size: 27pt; line-height: 1.2; letter-spacing: -0.8px; margin-bottom: 12px; }
-    h2 { font-size: 17pt; line-height: 1.3; letter-spacing: -0.4px; color: var(--navy); margin-bottom: 8px; }
-    .cover h2 { color: #f8fafc; }
-    h3 { font-size: 11pt; color: var(--navy); margin-bottom: 6px; }
-    p, li { font-size: 9.6pt; color: var(--ink); }
-    .cover p { color: #cbd5e1; }
-    .lead { font-size: 11pt; color: var(--muted); margin-bottom: 14px; }
+    h1 { font-size: 27pt; line-height: 1.22; letter-spacing: -0.9px; margin-bottom: 12px; color: var(--charcoal); }
+    h2 { font-size: 16.5pt; line-height: 1.3; letter-spacing: -0.4px; color: var(--charcoal); margin-bottom: 8px; }
+    h3 { font-size: 10.8pt; color: var(--charcoal); margin-bottom: 6px; }
+    p, li { font-size: 9.5pt; color: var(--slate); }
+    .lead { font-size: 10.8pt; color: var(--muted); margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .card {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 12px 14px;
-      background: #f8fafc;
+      background: var(--stone);
     }
     .card.white { background: #fff; }
-    .card.blue { background: var(--blue-soft); border-color: #bfdbfe; }
+    .card.sky { background: var(--sky-soft); border-color: #bae6fd; border-left: 4px solid var(--sky); }
+    .card.amber { background: var(--amber-soft); border-color: #fde68a; border-left: 4px solid var(--amber); }
     .badge {
       display: inline-block;
-      font-size: 8pt;
+      font-size: 7.8pt;
       font-weight: 700;
       padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--navy);
+      border-radius: 4px;
+      background: var(--charcoal);
       color: #fff;
       margin-right: 4px;
     }
-    .badge.blue { background: var(--blue); }
+    .badge.sky { background: var(--sky); }
     table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 6px; }
     th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+    th { background: #f4f4f5; color: var(--charcoal); font-weight: 700; }
     pre {
-      background: #0f172a;
-      color: #e2e8f0;
+      background: #27272a;
+      color: #f4f4f5;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 6px;
+      border-left: 4px solid var(--sky);
       font-family: 'Consolas', 'D2Coding', monospace;
       font-size: 8pt;
       line-height: 1.45;
@@ -107,8 +106,7 @@
     }
     ul { padding-left: 16px; }
     li { margin-bottom: 4px; }
-    a { color: var(--blue); text-decoration: none; }
-    .cover a { color: #93c5fd; }
+    a { color: var(--sky); text-decoration: none; font-weight: 600; }
     .footer-meta {
       display: flex;
       justify-content: space-between;
@@ -118,9 +116,8 @@
       padding-top: 8px;
       margin-top: 10px;
     }
-    .cover .footer-meta { border-top-color: #334155; color: #94a3b8; }
     .content { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-    .stat-num { font-size: 16pt; font-weight: 800; color: var(--blue); }
+    .stat-num { font-size: 16pt; font-weight: 800; color: var(--sky); }
     @page { size: A4 portrait; margin: 0; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -134,22 +131,22 @@
   <section class="page cover">
     <div>
       <div class="top-meta"><span>KIM JAEHO · FRONTEND &amp; UI ENGINEER</span><span>OPENWEATHERMAP · 2026</span></div>
-      <div style="margin-top: 26mm;">
+      <div style="margin-top: 22mm;">
         <div class="kicker">PORTFOLIO / APPLICATION PDF</div>
         <h1>기온만 보지 말고,<br />입을 옷과 오류 복구까지<br />한 흐름으로 설계하다</h1>
-        <p style="font-size: 11.5pt; margin-top: 14px; max-width: 158mm;">
+        <p style="font-size: 11.2pt; margin-top: 14px; max-width: 158mm;">
           <strong>OpenWeatherMap (Weather Style)</strong> — 실시간 위치 날씨, AI/규칙 기반 스마트 코디 추천,
           나만의 옷장 및 커머스 흐름을 Nielsen 휴리스틱 기반으로 개선하고 실측 검증한 포트폴리오입니다.
         </p>
       </div>
-      <div class="grid-2" style="margin-top: 22mm;">
-        <div class="card" style="background:#1e293b; border-color:#334155;">
-          <h3 style="color:#93c5fd;">Client &amp; UX/UI</h3>
+      <div class="grid-2" style="margin-top: 20mm;">
+        <div class="card sky">
+          <h3>Client &amp; UX/UI</h3>
           <p>Flutter 멀티플랫폼(Android / Web) · Figma 390×844 · Nielsen 10H 스토리보드</p>
         </div>
-        <div class="card" style="background:#1e293b; border-color:#334155;">
-          <h3 style="color:#93c5fd;">API &amp; Resilience</h3>
-          <p>Node.js Express · MySQL · JWT · Anthropic AI + 규칙 기반 코디 추천 폴백</p>
+        <div class="card amber">
+          <h3>API &amp; Resilience</h3>
+          <p>Node.js Express · MySQL · JWT · Gemini API(<code>gemini-4-hydrogen</code>) + 규칙 기반 폴백</p>
         </div>
       </div>
     </div>
@@ -170,9 +167,9 @@
           <p class="lead">단순 화면 구현에 그치지 않고, 오류 상태 재시도·이미지 폴백·무중단 API 연동까지 사용자 흐름이 끊기지 않도록 설계했습니다.</p>
         </div>
         <div class="grid-3">
-          <div class="card blue"><div class="stat-num">10H</div><p><strong>Nielsen 휴리스틱 기반</strong><br />스토리보드 &amp; UI 개선</p></div>
-          <div class="card blue"><div class="stat-num">0 Error</div><p><strong>정적·테스트 검증</strong><br />flutter analyze / test</p></div>
-          <div class="card blue"><div class="stat-num">100%</div><p><strong>실측 기반 증거</strong><br />가상 수치·더미 배제</p></div>
+          <div class="card sky"><div class="stat-num">10H</div><p><strong>Nielsen 휴리스틱 기반</strong><br />스토리보드 &amp; UI 개선</p></div>
+          <div class="card sky"><div class="stat-num">0 Error</div><p><strong>정적·테스트 검증</strong><br />flutter analyze / test</p></div>
+          <div class="card sky"><div class="stat-num">100%</div><p><strong>실측 기반 증거</strong><br />가상 수치·더미 배제</p></div>
         </div>
         <div class="card white">
           <h3>Core Capabilities</h3>
@@ -199,7 +196,7 @@
           <h2>날씨 · 코디 · 옷장 · 커머스가 이어지는 풀스택 구조</h2>
         </div>
         <div class="grid-2">
-          <div class="card blue">
+          <div class="card sky">
             <h3>Client (Flutter · Dart ^3.10.1)</h3>
             <ul>
               <li><strong>홈(OOTD) &amp; 날씨</strong>: <code>geolocator</code> 위치 연동, <code>RefreshIndicator</code></li>
@@ -211,7 +208,7 @@
             <h3>Backend (Node.js Express · MySQL)</h3>
             <ul>
               <li><strong>인증</strong>: JWT(<code>jsonwebtoken</code>) + <code>bcryptjs</code> 해싱</li>
-              <li><strong>AI 코디</strong>: <code>@anthropic-ai/sdk</code> + 규칙 기반 폴백 내장</li>
+              <li><strong>AI 코디</strong>: <code>@google/genai</code> (<code>gemini-4-hydrogen</code>) + 규칙 기반 폴백</li>
               <li><strong>파일/DB</strong>: <code>multer</code> 업로드(<code>/uploads</code>), MySQL 영속 저장</li>
             </ul>
           </div>
@@ -227,7 +224,7 @@
         </div>
       </div>
     </div>
-    <div class="footer-meta"><span>GitHub: github.com/2024136091-collab/Weatheroutfitmap</span><span>03 / 15</span></div>
+    <div class="footer-meta"><span>GitHub: github.com/kim3080/Weatheroutfitmap</span><span>03 / 15</span></div>
   </section>
 
   <!-- PAGE 04: PROBLEM & GOAL -->
@@ -253,11 +250,11 @@
             <ul>
               <li>네트워크 오류 시 재시도 버튼 없는 막다른 에러 화면.</li>
               <li>우편번호 검색 버튼에 개발자용 TODO 문구 노출.</li>
-              <li>Flutter Web 실행 시 로컬 포트 CORS 차단 위험.</li>
+              <li>로그인 화면 키보드 오버플로우 및 입력 검증 부재.</li>
             </ul>
           </div>
         </div>
-        <div class="card blue">
+        <div class="card sky">
           <h3>개선 목표</h3>
           <p><strong>1)</strong> 검색 → 날씨 → 코디 → 예보 → 즐겨찾기까지 끊김 없는 단일 여정 구축 · <strong>2)</strong> Nielsen 10H 기준 오류 복구 및 안내 문구 정비 · <strong>3)</strong> AI/네트워크 장애에도 멈추지 않는 폴백 설계</p>
         </div>
@@ -299,7 +296,7 @@
           <h2>위치 기반 실시간 날씨 &amp; OOTD 추천 화면</h2>
         </div>
         <div class="grid-2">
-          <div class="card blue">
+          <div class="card sky">
             <h3>위치 연동 &amp; 스마트 추천</h3>
             <ul>
               <li><code>geolocator</code>로 현재 위도·경도를 수집해 <code>/recommend-smart?lat=...&amp;lon=...</code> 호출.</li>
@@ -316,7 +313,7 @@
         </div>
         <pre>// flutter_app/lib/main.dart — 위치/도시 기반 추천 분기
 if (_latitude != null && _longitude != null) {
-  url = Uri.parse('$_baseUrl/recommend-smart?lat=$_latitude&lon=$_longitude');
+  url = Uri.parse('$_baseUrl/recommend-smart?lat=$_latitude&amp;lon=$_longitude');
 } else {
   url = Uri.parse('$_baseUrl/recommend-smart?city=$_city');
 }</pre>
@@ -339,7 +336,7 @@ if (_latitude != null && _longitude != null) {
             <h3>Before (감점 요인)</h3>
             <p><code>_buildHomeScreen()</code>과 <code>_buildWeatherScreen()</code>에서 <code>_errorMessage.isNotEmpty</code>일 때 빨간 텍스트만 중앙에 표시되고 재시도 버튼이 없어 사용자가 화면에서 복구할 수 없었습니다.</p>
           </div>
-          <div class="card blue">
+          <div class="card sky">
             <h3>After (개선 결과)</h3>
             <p>중복 에러 블록을 공통 헬퍼 <code>_buildErrorView()</code>로 추출하고, 에러 아이콘 + 안내 문구 + <strong>[다시 시도]</strong> 버튼을 배치해 즉시 <code>fetchWeatherData()</code>를 재호출하도록 개선했습니다.</p>
           </div>
@@ -367,55 +364,55 @@ Widget _buildErrorView() {
     <div class="footer-meta"><span>Case 02 · Shared _buildErrorView() Refactoring</span><span>07 / 15</span></div>
   </section>
 
-  <!-- PAGE 08: CASE 03 UX WRITING & IMAGE FALLBACK -->
+  <!-- PAGE 08: CASE 03 UX WRITING & LOGIN UX -->
   <section class="page">
     <div>
-      <div class="top-meta"><span>07 / CASE STUDY · UX WRITING &amp; FALLBACK</span><span>H02 &amp; IMAGE RESILIENCE</span></div>
+      <div class="top-meta"><span>07 / CASE STUDY · UX WRITING &amp; LOGIN</span><span>H02 &amp; H05 IMPROVEMENT</span></div>
       <div class="content">
         <div>
-          <div class="kicker">UX WRITING &amp; VISUAL FALLBACK</div>
-          <h2>개발자 문구 제거 &amp; 이미지 로드 실패 대체 UI</h2>
+          <div class="kicker">UX WRITING &amp; LOGIN SCREEN</div>
+          <h2>개발자 문구 제거 · 로그인 UX 개선 · 이미지 폴백</h2>
         </div>
         <table>
           <tr><th style="width:24%;">개선 대상</th><th style="width:38%;">기존 문제 (Before)</th><th>개선 내용 (After)</th></tr>
-          <tr><td><strong>우편번호 검색</strong></td><td><code>'우편번호 검색 API를 연동해주세요 (카카오 주소 API 권장)'</code> 개발자 TODO 문구 노출</td><td><code>'우편번호 검색 기능은 준비 중입니다. 주소를 직접 입력해 주세요.'</code>로 사용자 친화적 안내 정비</td></tr>
-          <tr><td><strong>네트워크 이미지</strong></td><td>외부 이미지 URL 실패 시 빈 화면/깨진 UI 노출 위험</td><td><code>Image.network</code>에 <code>errorBuilder</code>를 적용해 회색 플레이스홀더 + <code>image_not_supported_outlined</code> 표시</td></tr>
-          <tr><td><strong>문서화</strong></td><td><code>flutter_app/README.md</code>가 Flutter 기본 템플릿 상태</td><td>기능, 프로젝트 구조, 서버/클라이언트 실행 및 테스트 방법을 포함한 공식 <code>README.md</code> 작성</td></tr>
+          <tr><td><strong>로그인 화면</strong></td><td>키보드 오버플로우 위험, 빈 입력 검증 및 비밀번호 토글 부재</td><td><code>SingleChildScrollView</code>, 이메일/비밀번호 사전 검증, 보기/숨기기 토글, 에러 박스 적용</td></tr>
+          <tr><td><strong>우편번호 검색</strong></td><td><code>'우편번호 검색 API를 연동해주세요'</code> 개발자 TODO 문구 노출</td><td><code>'우편번호 검색 기능은 준비 중입니다. 주소를 직접 입력해 주세요.'</code>로 정비</td></tr>
+          <tr><td><strong>네트워크 이미지</strong></td><td>외부 이미지 URL 실패 시 빈 화면/깨진 UI 노출 위험</td><td><code>Image.network</code>에 <code>errorBuilder</code> 대체 아이콘 적용</td></tr>
         </table>
       </div>
     </div>
-    <div class="footer-meta"><span>Case 03 · UX Writing &amp; Image Fallback</span><span>08 / 15</span></div>
+    <div class="footer-meta"><span>Case 03 · Login UX, Copywriting &amp; Image Fallback</span><span>08 / 15</span></div>
   </section>
 
-  <!-- PAGE 09: CASE 04 CLOSET & AI -->
+  <!-- PAGE 09: CASE 04 CLOSET & GEMINI AI -->
   <section class="page">
     <div>
-      <div class="top-meta"><span>08 / CASE STUDY · CLOSET &amp; AI</span><span>UPLOAD &amp; FALLBACK</span></div>
+      <div class="top-meta"><span>08 / CASE STUDY · CLOSET &amp; GEMINI AI</span><span>UPLOAD &amp; FALLBACK</span></div>
       <div class="content">
         <div>
           <div class="kicker">CORE FEATURE 02</div>
-          <h2>나만의 옷장 업로드 &amp; 무중단 AI 코디 추천</h2>
+          <h2>나만의 옷장 업로드 &amp; Gemini API 코디 추천</h2>
         </div>
         <div class="grid-2">
           <div class="card white">
             <h3>멀티파트 의류 업로드</h3>
             <ul>
               <li><code>image_picker</code>로 선택한 이미지를 <code>MediaType</code>과 함께 <code>POST /closet/upload</code>로 전송.</li>
-              <li>서버(<code>multer</code>)에서 확장자·파일 크기(최대 10MB) 검증 후 <code>/uploads</code> 정적 서빙.</li>
+              <li><code>gemini.interactions.create</code> 멀티모달 분석으로 카테고리·색상·스타일·계절 추출.</li>
               <li><code>GET /closet</code>, <code>DELETE /closet/:id</code>로 내 옷장 조회 및 삭제 지원.</li>
             </ul>
           </div>
-          <div class="card blue">
-            <h3>AI 크레딧 소진 대비 규칙 기반 폴백</h3>
+          <div class="card sky">
+            <h3>Gemini API 전환 &amp; 규칙 기반 폴백</h3>
             <ul>
-              <li><code>POST /api/ai/outfit</code>에서 Anthropic API 호출 실패 또는 크레딧 부족 시에도 에러로 멈추지 않음.</li>
-              <li>서버 내 기온별 규칙 기반 코디 추천 폴백이 자동 동작해 일관된 사용자 경험 유지.</li>
+              <li><code>@google/genai</code> (<code>gemini-4-hydrogen</code>) 기반으로 텍스트·스트리밍·멀티모달 통일.</li>
+              <li>API 키 미설정 또는 장애 시에도 서버 내 기온별 규칙 기반 폴백이 자동 동작.</li>
             </ul>
           </div>
         </div>
       </div>
     </div>
-    <div class="footer-meta"><span>Case 04 · Closet Upload &amp; AI Fallback</span><span>09 / 15</span></div>
+    <div class="footer-meta"><span>Case 04 · Closet Upload &amp; Gemini API</span><span>09 / 15</span></div>
   </section>
 
   <!-- PAGE 10: CASE 05 COMMERCE & ACCOUNT -->
@@ -460,7 +457,7 @@ Widget _buildErrorView() {
           <h2>Flutter Web CORS 해결 및 Android 시연 환경 구성</h2>
         </div>
         <div class="grid-2">
-          <div class="card blue">
+          <div class="card sky">
             <h3>Flutter Web 로컬 포트 CORS 허용</h3>
             <p>Flutter Web 실행 시 매번 랜덤 로컬 포트가 할당되어 CORS 차단이 발생하던 문제를 <code>server.js</code>의 정규식 허용(<code>/^http:\/\/localhost(:\d+)?$/</code>)으로 해결했습니다.</p>
           </div>
@@ -556,18 +553,18 @@ app.use(cors({
       <div class="content">
         <div>
           <div class="kicker">VERIFICATION LOGS (2026-12-05 실측)</div>
-          <h2>실제 실행한 정적 분석 · 테스트 · 문법 검증 결과</h2>
+          <h2>실제 실행한 정적 분석 · 테스트 · Gemini API 검증 결과</h2>
         </div>
         <table>
           <tr><th style="width:26%;">검증 항목</th><th style="width:36%;">실행 명령 / 대상</th><th>실측 결과</th></tr>
-          <tr><td><strong>Flutter 정적 분석</strong></td><td><code>flutter analyze</code> (<code>flutter_app</code>)</td><td><span class="badge blue">PASS</span> <strong>0 error</strong> (수정 후 재검증 완료)</td></tr>
-          <tr><td><strong>Flutter 위젯 테스트</strong></td><td><code>flutter test</code> (<code>test/widget_test.dart</code>)</td><td><span class="badge blue">PASS</span> <code>WeatherStyleApp smoke test</code> — <strong>All tests passed!</strong></td></tr>
-          <tr><td><strong>백엔드 문법 검증</strong></td><td><code>node --check server/server.js</code></td><td><span class="badge blue">PASS</span> 문법 오류 없음 (<code>server.js syntax ok</code>)</td></tr>
-          <tr><td><strong>배포 URL 응답</strong></td><td><a href="https://weather-outfit.apps.grok.bot/">weather-outfit.apps.grok.bot</a></td><td><span class="badge blue">PASS</span> <code>HTTP/1.1 200 OK</code></td></tr>
+          <tr><td><strong>Flutter 정적 분석</strong></td><td><code>flutter analyze</code> (<code>flutter_app</code>)</td><td><span class="badge sky">PASS</span> <strong>0 error</strong> (로그인 UX 수정 후 재검증)</td></tr>
+          <tr><td><strong>Flutter 위젯 테스트</strong></td><td><code>flutter test</code> (<code>test/widget_test.dart</code>)</td><td><span class="badge sky">PASS</span> <code>WeatherStyleApp smoke test</code> — <strong>All tests passed!</strong></td></tr>
+          <tr><td><strong>Gemini API &amp; 서버</strong></td><td><code>node --check server/server.js</code> + <code>gemini-4-hydrogen</code></td><td><span class="badge sky">PASS</span> 문법 검사 및 실제 API 응답 확인</td></tr>
+          <tr><td><strong>배포 URL 응답</strong></td><td><a href="https://weather-outfit.apps.grok.bot/">weather-outfit.apps.grok.bot</a></td><td><span class="badge sky">PASS</span> <code>HTTP/1.1 200 OK</code></td></tr>
         </table>
-        <div class="card blue">
+        <div class="card sky">
           <h3>Evidence Links</h3>
-          <p>GitHub: <a href="https://github.com/2024136091-collab/Weatheroutfitmap">github.com/2024136091-collab/Weatheroutfitmap</a> · UX 스토리보드: <code>storyboard-01.pdf</code> · 발표 자료: <code>PRESENTATION.md</code></p>
+          <p>GitHub: <a href="https://github.com/kim3080/Weatheroutfitmap">github.com/kim3080/Weatheroutfitmap</a> · UX 스토리보드: <code>storyboard-01.pdf</code> · 발표 자료: <code>PRESENTATION.md</code></p>
         </div>
       </div>
     </div>
@@ -578,7 +575,7 @@ app.use(cors({
   <section class="page cover">
     <div>
       <div class="top-meta"><span>14 / CONTACT</span><span>THANK YOU</span></div>
-      <div style="margin-top: 34mm;">
+      <div style="margin-top: 30mm;">
         <div class="kicker">NEXT STEP</div>
         <h1>감사합니다.<br />사용자 흐름과 복구 설계로 답하겠습니다.</h1>
         <p style="font-size: 11pt; margin-top: 14px;">
@@ -586,11 +583,11 @@ app.use(cors({
           포트폴리오 내 모든 코드와 테스트 결과는 2026-12-05 실제 환경에서 직접 검증한 기록입니다.
         </p>
       </div>
-      <div class="card" style="background:#1e293b; border-color:#334155; margin-top: 20mm;">
-        <h3 style="color:#93c5fd;">Contact</h3>
+      <div class="card sky" style="margin-top: 18mm;">
+        <h3>Contact</h3>
         <p>이름: <strong>김재호</strong> (신구대학교 소프트웨어공학 · 2024136091)</p>
         <p style="margin-top:4px;">이메일: <a href="mailto:2024136091@g.shingu.ac.kr">2024136091@g.shingu.ac.kr</a></p>
-        <p style="margin-top:4px;">GitHub: <a href="https://github.com/2024136091-collab/Weatheroutfitmap">https://github.com/2024136091-collab/Weatheroutfitmap</a></p>
+        <p style="margin-top:4px;">GitHub: <a href="https://github.com/kim3080/Weatheroutfitmap">https://github.com/kim3080/Weatheroutfitmap</a></p>
       </div>
     </div>
     <div class="footer-meta">

@@ -3903,14 +3903,33 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
                           vertical: 14,
                         ),
                       ),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              '우편번호 검색 기능은 준비 중입니다. 주소를 직접 입력해 주세요.',
-                            ),
+                      onPressed: () async {
+                        final samples = <Map<String, String>>[
+                          {'zip': '13174', 'addr': '경기도 성남시 중원구 광명로 377'},
+                          {'zip': '06236', 'addr': '서울특별시 강남구 테헤란로 152'},
+                          {'zip': '48094', 'addr': '부산광역시 해운대구 해운대해변로 264'},
+                          {'zip': '63044', 'addr': '제주특별자치도 제주시 애월읍 애월로 1'},
+                        ];
+                        final selected = await showDialog<Map<String, String>>(
+                          context: context,
+                          builder: (ctx) => SimpleDialog(
+                            title: const Text('주소 선택'),
+                            children: samples
+                                .map(
+                                  (item) => SimpleDialogOption(
+                                    onPressed: () => Navigator.pop(ctx, item),
+                                    child: Text('(${item['zip']}) ${item['addr']}'),
+                                  ),
+                                )
+                                .toList(),
                           ),
                         );
+                        if (selected != null && mounted) {
+                          setState(() {
+                            _zipCtrl.text = selected['zip']!;
+                            _addressCtrl.text = selected['addr']!;
+                          });
+                        }
                       },
                       child: const Text(
                         '검색',

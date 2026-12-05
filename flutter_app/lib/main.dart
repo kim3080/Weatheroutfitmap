@@ -1239,6 +1239,16 @@ class _MainScreenState extends State<MainScreen> {
       );
     }
 
+    if (_errorMessage.isNotEmpty) {
+      return Center(
+        child: Text(
+          _errorMessage,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.red),
+        ),
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -3007,7 +3017,7 @@ class _ClosetScreenState extends State<ClosetScreen> {
           'file',
           bytes,
           filename: filename,
-          contentType: http.MediaType('image', mimeType.split('/')[1]),
+          contentType: MediaType('image', mimeType.split('/')[1]),
         ),
       );
 

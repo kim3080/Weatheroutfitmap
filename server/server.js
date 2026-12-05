@@ -80,6 +80,7 @@ async function initDB() {
       "ADD COLUMN style                  VARCHAR(50)  NOT NULL DEFAULT '캐주얼'",
       "ADD COLUMN profile_image          VARCHAR(500) NULL",
       "ADD COLUMN withdrawal_requested_at DATETIME    NULL",
+      "MODIFY COLUMN username            VARCHAR(100) NOT NULL DEFAULT ''",
     ]) {
       await conn.execute(`ALTER TABLE users ${col}`).catch(() => {});
     }
@@ -236,27 +237,94 @@ function issueToken(user) {
   return jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
 }
 
-// ── AI 크레딧 부족 시 규칙 기반 폴백 ──────────
+// ── 규칙 기반 코디 추천 (스타일·나이대·날씨 모두 반영) ──────────
 function fallbackRecommendation(temperature, weatherStatus, userAge, userStyle) {
-  let outfit = '';
+  const style = userStyle || '캐주얼';
+  const age   = userAge   || '20대';
+
+  // 온도 구간별 스타일 매핑
+  let top, bottom, outer, shoes, extra;
+
   if (temperature >= 28) {
-    outfit = '반소매 티셔츠와 반바지 또는 얇은 원피스를 추천합니다. 통풍이 잘 되는 린넨 소재가 좋아요.';
+    const tops    = { 캐주얼:'반소매 티셔츠나 린넨 셔츠', 스트릿:'오버핏 반소매 티나 크롭 탑', 포멀:'얇은 반소매 블라우스나 셔츠', 스포티:'드라이핏 반소매 티셔츠', 미니멀:'심플 반소매 티나 민소매' };
+    const bottoms = { 캐주얼:'반바지나 얇은 면 팬츠', 스트릿:'와이드 반바지나 카고 반바지', 포멀:'얇은 슬랙스나 미디 스커트', 스포티:'기능성 반바지나 스포츠 쇼츠', 미니멀:'린넨 와이드 팬츠' };
+    const shoeMap = { 캐주얼:'슬리퍼나 샌들', 스트릿:'청키 샌들이나 슬리퍼', 포멀:'뮬이나 샌들', 스포티:'슬리퍼나 러닝화', 미니멀:'미니멀 샌들' };
+    top = tops[style] || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    shoes  = shoeMap[style]  || shoeMap['캐주얼'];
+    outer  = '';
+    extra  = '햇빛이 강하면 선글라스와 자외선 차단제도 챙기세요.';
+
   } else if (temperature >= 23) {
-    outfit = '얇은 반소매 티셔츠에 청바지나 면 소재 팬츠를 추천합니다.';
+    const tops    = { 캐주얼:'반소매 티셔츠나 얇은 셔츠', 스트릿:'그래픽 반소매 티나 오버핏 셔츠', 포멀:'얇은 블라우스나 슬림 셔츠', 스포티:'반소매 스포츠 티나 기능성 셔츠', 미니멀:'베이직 반소매 티나 탱크탑' };
+    const bottoms = { 캐주얼:'청바지나 면 팬츠', 스트릿:'와이드 데님이나 카고 팬츠', 포멀:'면 슬랙스나 미디 스커트', 스포티:'조거 팬츠나 레깅스', 미니멀:'슬림 팬츠나 와이드 면 팬츠' };
+    const shoeMap = { 캐주얼:'스니커즈나 로퍼', 스트릿:'하이탑 스니커즈나 청키 슈즈', 포멀:'플랫슈즈나 로퍼', 스포티:'러닝화나 스니커즈', 미니멀:'슬립온이나 미니멀 스니커즈' };
+    top    = tops[style]    || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    shoes  = shoeMap[style] || shoeMap['캐주얼'];
+    outer  = '얇은 가디건(저녁엔 필요할 수 있어요)';
+
   } else if (temperature >= 17) {
-    outfit = '긴소매 셔츠나 가디건을 걸치고, 청바지나 슬랙스를 매치해 보세요.';
+    const tops    = { 캐주얼:'긴소매 티나 얇은 니트', 스트릿:'긴소매 티나 후드티', 포멀:'블라우스나 얇은 니트', 스포티:'긴소매 기능성 티나 집업', 미니멀:'베이직 긴소매 티나 얇은 니트' };
+    const bottoms = { 캐주얼:'청바지나 면 팬츠', 스트릿:'와이드 데님이나 배기 팬츠', 포멀:'슬랙스나 미디 스커트', 스포티:'조거 팬츠나 트레이닝 팬츠', 미니멀:'슬림 팬츠나 와이드 면 팬츠' };
+    const outers  = { 캐주얼:'가디건이나 데님 재킷', 스트릿:'오버핏 후디나 집업 자켓', 포멀:'얇은 블레이저나 가디건', 스포티:'바람막이나 라이트 점퍼', 미니멀:'얇은 트렌치코트나 가디건' };
+    const shoeMap = { 캐주얼:'스니커즈', 스트릿:'청키 스니커즈나 하이탑', 포멀:'로퍼나 플랫슈즈', 스포티:'러닝화나 트레이닝화', 미니멀:'슬립온이나 미니멀 스니커즈' };
+    top    = tops[style]    || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    outer  = outers[style]  || outers['캐주얼'];
+    shoes  = shoeMap[style] || shoeMap['캐주얼'];
+
   } else if (temperature >= 11) {
-    outfit = '얇은 니트나 맨투맨에 청바지, 가벼운 재킷을 레이어드하세요.';
+    const tops    = { 캐주얼:'맨투맨이나 후드티', 스트릿:'후드티나 그래픽 스웨트셔츠', 포멀:'니트 상의나 터틀넥', 스포티:'기능성 긴소매에 플리스 집업', 미니멀:'얇은 울 니트나 터틀넥' };
+    const bottoms = { 캐주얼:'청바지나 면 슬랙스', 스트릿:'배기 데님이나 카고 팬츠', 포멀:'슬랙스나 미디 스커트+타이즈', 스포티:'조거 팬츠나 스포츠 팬츠', 미니멀:'슬림 팬츠나 울 팬츠' };
+    const outers  = { 캐주얼:'가벼운 재킷이나 야상', 스트릿:'오버핏 자켓이나 야상', 포멀:'트렌치코트나 울 블레이저', 스포티:'플리스 집업이나 스포츠 점퍼', 미니멀:'트렌치코트나 미니멀 코트' };
+    const shoeMap = { 캐주얼:'스니커즈나 앵클부츠', 스트릿:'청키 스니커즈나 컴뱃부츠', 포멀:'앵클부츠나 로퍼', 스포티:'러닝화나 하이탑 스니커즈', 미니멀:'첼시부츠나 슬립온' };
+    top    = tops[style]    || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    outer  = outers[style]  || outers['캐주얼'];
+    shoes  = shoeMap[style] || shoeMap['캐주얼'];
+
   } else if (temperature >= 5) {
-    outfit = '두꺼운 니트나 코트를 착용하고 스카프도 챙기세요.';
+    const tops    = { 캐주얼:'두꺼운 니트나 기모 맨투맨', 스트릿:'기모 후드티나 두꺼운 스웨트셔츠', 포멀:'울 니트나 터틀넥', 스포티:'발열 기능성 상의에 기모 집업', 미니멀:'울 터틀넥이나 두꺼운 니트' };
+    const bottoms = { 캐주얼:'기모 청바지나 두꺼운 면 팬츠', 스트릿:'기모 카고 팬츠나 배기 팬츠', 포멀:'두꺼운 슬랙스나 롱 스커트+타이즈', 스포티:'기모 조거 팬츠나 기모 트레이닝 팬츠', 미니멀:'울 팬츠나 기모 슬랙스' };
+    const outers  = { 캐주얼:'두꺼운 코트나 패딩 조끼', 스트릿:'오버핏 패딩이나 두꺼운 무스탕', 포멀:'울 코트나 캐시미어 코트', 스포티:'방한 패딩이나 기능성 점퍼', 미니멀:'롱 울 코트나 미니멀 패딩' };
+    const shoeMap = { 캐주얼:'부츠나 방한 스니커즈', 스트릿:'컴뱃부츠나 청키 부츠', 포멀:'롱부츠나 앵클부츠', 스포티:'방한화나 러닝화', 미니멀:'첼시부츠나 미니멀 부츠' };
+    top    = tops[style]    || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    outer  = outers[style]  || outers['캐주얼'];
+    shoes  = shoeMap[style] || shoeMap['캐주얼'];
+    extra  = '목도리나 스카프를 꼭 챙기세요.';
+
   } else {
-    outfit = '패딩이나 두꺼운 코트, 목도리와 장갑을 꼭 챙기세요.';
+    const tops    = { 캐주얼:'내복 위에 두꺼운 니트나 기모 맨투맨', 스트릿:'레이어드 기모 상의에 두꺼운 후드', 포멀:'발열 내의 위에 울 터틀넥', 스포티:'발열 기능성 내의 위에 기모 스포츠 상의', 미니멀:'발열 내의 위에 울 니트' };
+    const bottoms = { 캐주얼:'내복+기모 청바지나 기모 팬츠', 스트릿:'기모 카고 팬츠나 배기 팬츠', 포멀:'발열 타이즈+두꺼운 슬랙스', 스포티:'기모 레깅스+기모 팬츠', 미니멀:'기모 울 팬츠나 발열 내의+슬랙스' };
+    const outers  = { 캐주얼:'롱 패딩이나 두꺼운 구스다운', 스트릿:'오버핏 롱 패딩이나 야상+패딩 조끼', 포멀:'두꺼운 울 코트나 다운 코트', 스포티:'방한 기능성 롱 패딩', 미니멀:'슬림 롱 패딩이나 미니멀 구스다운' };
+    top    = tops[style]    || tops['캐주얼'];
+    bottom = bottoms[style] || bottoms['캐주얼'];
+    outer  = outers[style]  || outers['캐주얼'];
+    shoes  = '방한 부츠나 방한화';
+    extra  = '목도리, 장갑, 모자 필수입니다.';
   }
+
+  // 날씨 특이사항
   const weatherTip =
-    weatherStatus.includes('비') ? ' 우산을 꼭 챙기세요.' :
-    weatherStatus.includes('눈') ? ' 미끄럼 방지 신발을 신으세요.' :
-    weatherStatus.includes('뇌우') ? ' 외출을 자제하고 우산을 준비하세요.' : '';
-  return `오늘 ${weatherStatus} 날씨에 ${temperature}°C입니다. ${outfit}${weatherTip} ${userAge} ${userStyle} 스타일에 맞게 코디해 보세요!`;
+    weatherStatus.includes('비')  ? ' 우산을 꼭 챙기고 방수 신발을 추천합니다.' :
+    weatherStatus.includes('눈')  ? ' 방수 신발을 신고 미끄럼에 주의하세요.' :
+    weatherStatus.includes('뇌우')? ' 가급적 외출을 자제하고 우산을 준비하세요.' :
+    weatherStatus.includes('안개')? ' 시야가 좁으니 밝은 색상 의상을 추천합니다.' : '';
+
+  // 나이대별 마무리 멘트
+  const ageTip =
+    age === '10대'    ? ' 트렌디하고 활동적인 코디로 완성해보세요!' :
+    age === '20대'    ? ' 감각적인 코디로 스타일을 표현해보세요!' :
+    age === '30대'    ? ' 세련되고 실용적인 코디를 추천합니다!' :
+    age === '40대'    ? ' 고급스럽고 편안한 코디를 추천합니다!' :
+                        ' 편안하고 따뜻한 코디를 추천합니다!';
+
+  const outerText = outer ? `${outer}을 겉에 걸치세요. ` : '';
+  const extraText = extra ? ` ${extra}` : '';
+
+  return `오늘 ${weatherStatus} 날씨에 ${temperature}°C입니다. 상의는 ${top}, 하의는 ${bottom}를 추천합니다. ${outerText}신발은 ${shoes}가 잘 어울려요.${extraText}${weatherTip}${ageTip}`;
 }
 
 // ── WMO 날씨 코드 → 한국어 ─────────────────
@@ -287,8 +355,8 @@ app.post('/auth/register', asyncHandler(async (req, res) => {
 
   const hash = await bcrypt.hash(password, 10);
   const [result] = await pool.execute(
-    'INSERT INTO users (email, password, username, name, age, style, provider) VALUES (?, ?, ?, ?, ?, ?, "local")',
-    [email.trim(), hash, name.trim(), name.trim(), age, style]
+    'INSERT INTO users (email, password, name, age, style, provider) VALUES (?, ?, ?, ?, ?, "local")',
+    [email.trim(), hash, name.trim(), age, style]
   );
   const token = issueToken({ id: result.insertId, email: email.trim() });
   res.json({ token, name: name.trim(), email: email.trim(), age, style });

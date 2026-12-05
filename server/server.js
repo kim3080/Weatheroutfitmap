@@ -7,10 +7,12 @@ const axios = require('axios');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const Anthropic = require('@anthropic-ai/sdk');
+const { GoogleGenAI } = require('@google/genai');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const gemini = GEMINI_API_KEY ? new GoogleGenAI({ apiKey: GEMINI_API_KEY }) : null;
+const GEMINI_MODEL = 'gemini-4-hydrogen';
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-prod';
 
 const app = express();
@@ -637,15 +639,12 @@ app.get('/recommend-smart', optionalAuth, asyncHandler(async (req, res) => {
 
   let aiRecommendation;
   try {
-    const aiRes = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 300,
-      messages: [{
-        role: 'user',
-        content: `현재 날씨: ${cityName}, ${temperature}°C, ${weatherStatus}, 습도 ${humidity}%, 풍속 ${windSpeed}m/s\n사용자: ${userAge} ${userStyle} 스타일\n날씨에 맞는 오늘의 코디를 3~4문장으로 추천해주세요.`,
-      }],
+    if (!gemini) throw new Error('GEMINI_API_KEY 미설정');
+    const aiRes = await gemini.interactions.create({
+      model: GEMINI_MODEL,
+      input: `현재 날씨: ${cityName}, ${temperature}°C, ${weatherStatus}, 습도 ${humidity}%, 풍속 ${windSpeed}m/s\n사용자: ${userAge} ${userStyle} 스타일\n날씨에 맞는 오늘의 코디를 3~4문장으로 추천해주세요.`,
     });
-    aiRecommendation = aiRes.content[0].text;
+    aiRecommendation = aiRes.output_text || fallbackRecommendation(temperature, weatherStatus, userAge, userStyle);
   } catch (e) {
     console.error('AI 추천 오류 (폴백 사용):', e.message);
     aiRecommendation = fallbackRecommendation(temperature, weatherStatus, userAge, userStyle);
@@ -682,23 +681,20 @@ app.post('/closet/upload', authMiddleware, upload.single('file'), asyncHandler(a
   let category = '기타', description = '의류', color = '', style = '캐주얼', season = '사계절';
 
   try {
+    if (!gemini) throw new Error('GEMINI_API_KEY 미설정');
     const imageData = fs.readFileSync(req.file.path).toString('base64');
     const ext = path.extname(req.file.filename).toLowerCase();
     const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
 
-    const aiRes = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 200,
-      messages: [{
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: mimeType, data: imageData } },
-          { type: 'text', text: '이 옷을 분석해서 JSON만 반환하세요: {"category":"상의/하의/아우터/신발/악세서리/원피스/기타","description":"20자 이내 한국어 설명","color":"주요 색상","style":"캐주얼/스트릿/포멀/스포티/미니멀","season":"봄/여름/가을/겨울/사계절"}' },
-        ],
-      }],
+    const aiRes = await gemini.interactions.create({
+      model: GEMINI_MODEL,
+      input: [
+        { type: 'image', data: imageData, mime_type: mimeType },
+        { type: 'text', text: '이 옷을 분석해서 JSON만 반환하세요: {"category":"상의/하의/아우터/신발/악세서리/원피스/기타","description":"20자 이내 한국어 설명","color":"주요 색상","style":"캐주얼/스트릿/포멀/스포티/미니멀","season":"봄/여름/가을/겨울/사계절"}' },
+      ],
     });
 
-    const match = aiRes.content[0].text.match(/\{[\s\S]*?\}/);
+    const match = (aiRes.output_text || '').match(/\{[\s\S]*?\}/);
     if (match) {
       const parsed = JSON.parse(match[0]);
       category = parsed.category || category;
@@ -826,16 +822,27 @@ app.post('/api/ai/outfit', asyncHandler(async (req, res) => {
   res.setHeader('Transfer-Encoding', 'chunked');
   res.setHeader('Cache-Control', 'no-cache');
 
-  const stream = await anthropic.messages.stream({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 512,
-    messages: [{ role: 'user', content: prompt }],
-  });
+  try {
+    if (!gemini) throw new Error('GEMINI_API_KEY 미설정');
+    const stream = await gemini.interactions.create({
+      model: GEMINI_MODEL,
+      input: prompt,
+      stream: true,
+    });
 
-  for await (const chunk of stream) {
-    if (chunk.type === 'content_block_delta' && chunk.delta.type === 'text_delta') {
-      res.write(chunk.delta.text);
+    let streamed = false;
+    for await (const event of stream) {
+      if (event.event_type === 'step.delta' && event.delta?.type === 'text' && event.delta.text) {
+        res.write(event.delta.text);
+        streamed = true;
+      }
     }
+    if (!streamed) {
+      res.write(fallbackRecommendation(Number(temperature), condition || description || '맑음', '20대', '캐주얼'));
+    }
+  } catch (e) {
+    console.error('AI 스트리밍 오류 (폴백 사용):', e.message);
+    res.write(fallbackRecommendation(Number(temperature), condition || description || '맑음', '20대', '캐주얼'));
   }
   res.end();
 }));

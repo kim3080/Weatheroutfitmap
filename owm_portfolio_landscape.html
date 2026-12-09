@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>김재호 · OpenWeatherMap Frontend 포트폴리오 (15 Pages)</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif;
+      color: #152338;
+      background: #e2e8f0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 297mm;
+      height: 210mm;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      padding: 11mm 16mm 10mm;
+      display: flex;
+      flex-direction: column;
+    }
+    .page:last-child { page-break-after: auto; }
+    .page.dark { background: #0f172a; color: #f8fafc; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 9px;
+    }
+    .page.dark .top-bar { color: #94a3b8; border-bottom-color: #1e293b; }
+
+    .kicker {
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #425de8;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+    .page.dark .kicker { color: #818cf8; }
+
+    h1.cover-title {
+      font-size: 24pt;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4mm;
+    }
+    h1.cover-title .accent { color: #818cf8; }
+    .cover-sub {
+      font-size: 11.2pt;
+      color: #cbd5e1;
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+    h2 {
+      font-size: 17.5pt;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #0f172a;
+      margin-bottom: 5px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 9.8pt;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 9px;
+    }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .split-2-1 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .card.tint { background: #ecf1fb; border-color: #c7d2fe; }
+    .card.navy { background: #0f172a; color: #f8fafc; border-color: #1e293b; }
+    .card.dark-box { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+
+    .card-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .card.navy .card-title, .card.dark-box .card-title { color: #f8fafc; }
+
+    p, li { font-size: 9pt; line-height: 1.5; color: #334155; }
+    .card.navy p, .card.navy li, .card.dark-box p, .card.dark-box li { color: #cbd5e1; }
+    ul { padding-left: 14px; }
+    li { margin-bottom: 3px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 8.6pt;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+
+    .metric-num { font-size: 20pt; font-weight: 800; color: #425de8; line-height: 1.1; }
+    .metric-label { font-size: 8.2pt; color: #475569; margin-top: 3px; }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-family: "Consolas", "D2Coding", monospace;
+      font-size: 7.6pt;
+      line-height: 1.38;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .flow-node {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .flow-node strong { display: block; font-size: 8.8pt; color: #0f172a; }
+    .flow-node span { font-size: 7.8pt; color: #64748b; }
+    .arrow { font-weight: 800; color: #425de8; font-size: 12pt; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 7.6pt;
+      font-weight: 700;
+    }
+    .b-blue { background: #e0e7ff; color: #3730a3; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+
+    .note-box {
+      background: #ecf1fb;
+      border-left: 3.5px solid #425de8;
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 8.5pt;
+      color: #1e293b;
+      margin-top: 10px;
+    }
+    .screenshot-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      padding: 8px;
+      text-align: center;
+    }
+    .screenshot-box img {
+      max-height: 62mm;
+      width: auto;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    .footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    .page.dark .footer { border-top-color: #1e293b; color: #94a3b8; }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .swatch-color {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .state-btn {
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 8.2pt;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 01: COVER -->
+  <section class="page dark">
+    <div class="top-bar">
+      <span>KIM / JAEHO</span>
+      <span>OPENWEATHERMAP · UX/UI &amp; FRONTEND 2026</span>
+    </div>
+    <div class="kicker">PORTFOLIO / APPLICATION MATERIAL</div>
+    <h1 class="cover-title">
+      Interfaces<br/>that make weather<br/><span class="accent">decisions obvious.</span>
+    </h1>
+    <p class="cover-sub">
+      김재호 (Kim Jaeho) · OpenWeatherMap 기반 실시간 날씨·AI 코디 서비스의 비동기 오류 복구와 데이터 시각화 UX/UI를 설계·구현한 포트폴리오입니다.
+    </p>
+
+    <div class="card dark-box" style="margin-top:16mm; padding:14px 16px;">
+      <div style="display:flex; justify-content:space-between; font-size:8pt; color:#94a3b8; margin-bottom:10px;">
+        <span>OPENWEATHERMAP PROJECT TRACKS</span>
+        <span>FLUTTER · NODE.JS · @GOOGLE/GENAI · FIGMA</span>
+      </div>
+      <div class="grid2">
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px;">
+          <span class="badge b-blue">TRACK 01 · IMPLEMENTATION</span>
+          <div style="font-size:12pt; font-weight:800; margin-top:6px; color:#f8fafc;">WeatherStyle 실동작 웹·앱</div>
+          <p style="font-size:8.4pt; color:#94a3b8; margin-top:4px;">네트워크 오류 복구, 로그인·주소 UX 개선, Gemini SDK 전환</p>
+        </div>
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px;">
+          <span class="badge b-green">TRACK 02 · UX/UI REDESIGN</span>
+          <div style="font-size:12pt; font-weight:800; margin-top:6px; color:#f8fafc;">메인 날씨 모니터링 개선안</div>
+          <p style="font-size:8.4pt; color:#94a3b8; margin-top:4px;">24시간 기온 그래프, 원형 게이지, 풍속 나침반, 동적 날씨 테마</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:auto; margin-bottom:10px; font-size:8.5pt; color:#94a3b8;">
+      <div>Flutter · Dart · Node.js · Express · @google/genai · Open-Meteo</div>
+      <div style="text-align:right;">github.com/kim3080/Weatheroutfitmap · 2024136091@g.shingu.ac.kr</div>
+    </div>
+    <div class="footer">
+      <span>김재호 (신구대학교 소프트웨어공학 · 2024136091)</span>
+      <span>FE / 01 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 02: RECRUITER BRIEF -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">01 / RECRUITER BRIEF</div>
+    <h2>30초 안에 전달할 나의 강점</h2>
+    <p class="lead">OpenWeatherMap 프로젝트에서 직면한 비동기 오류·입력 UX·정보 가독성 문제를 코드와 시각화 설계로 해결했습니다.</p>
+
+    <div class="split-2-1" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="kicker" style="margin-bottom:3px;">POSITIONING</div>
+        <div style="font-size:12pt; font-weight:800; color:#0f172a; margin-bottom:6px;">
+          사용자가 망설이지 않는 화면 상태와<br/>복구 흐름을 구현합니다.
+        </div>
+        <p>네트워크 실패 시 멈추는 화면을 [다시 시도] 복구 뷰로 전환하고, 단순 텍스트 날씨 데이터를 그래프·원형 게이지·나침반으로 재구성했습니다.</p>
+      </div>
+      <div class="card navy">
+        <div class="kicker" style="color:#93c5fd;">APPLYING FOR</div>
+        <div style="font-size:12pt; font-weight:800;">Frontend / UI Engineer</div>
+        <p style="margin-top:4px; font-size:8.5pt;">Flutter Web · React / TypeScript · Node.js</p>
+        <p style="margin-top:10px; font-size:8pt; color:#94a3b8;">GitHub · Live Web · Analyze/Test Logs 포함</p>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="metric-num">P1</div>
+        <div class="metric-label"><strong>최우선 개선 과제</strong><br/>메인 날씨 모니터링 UX/UI</div>
+      </div>
+      <div class="card">
+        <div class="metric-num">04</div>
+        <div class="metric-label"><strong>핵심 구현·개선 영역</strong><br/>오류복구·인증·주소·SDK</div>
+      </div>
+      <div class="card">
+        <div class="metric-num">0 Error</div>
+        <div class="metric-label"><strong>정적·테스트 실측</strong><br/>flutter analyze · test 통과</div>
+      </div>
+    </div>
+
+    <div class="card-title">CORE CAPABILITIES &amp; EVIDENCE</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">역량</th>
+          <th style="width:46%;">구체적으로 구현한 작업</th>
+          <th style="width:30%;">증거 위치</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Async Error Recovery</strong></td>
+          <td><code>_buildErrorView()</code> [다시 시도] 버튼으로 실패 시 즉시 API 재호출</td>
+          <td>06쪽 흐름 · main.dart</td>
+        </tr>
+        <tr>
+          <td><strong>Auth &amp; Form UX</strong></td>
+          <td><code>LoginScreen</code> 검증 개선 및 우편번호·상세주소 입력 다이얼로그 구현</td>
+          <td>05쪽 화면 · 11쪽 검증</td>
+        </tr>
+        <tr>
+          <td><strong>Gemini SDK Migration</strong></td>
+          <td>구형 SDK 제거 후 <code>@google/genai</code> (<code>gemini-4-hydrogen</code>) + 폴백 구현</td>
+          <td>07쪽 서버 코드 · 200 응답</td>
+        </tr>
+        <tr>
+          <td><strong>Weather Data Viz UX</strong></td>
+          <td>24시간 기온 그래프, 습도/미세먼지 원형 게이지, 풍속 나침반·테마 설계</td>
+          <td>09–11쪽 UX/UI 개선안</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      <strong>읽는 순서:</strong> 03 개선 트랙 비교 → 04-08 WeatherStyle 실구현·오류복구·SDK 전환 → 09-11 메인 날씨 UX/UI 리디자인 → 12-14 디자인 시스템·협업·증거 목록 → 15 연락처.
+    </div>
+
+    <div class="footer">
+      <span>01 / Recruiter Brief</span>
+      <span>FE / 02 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 03: SELECTED WORK -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">02 / PROJECT ARCHITECTURE &amp; SCOPE</div>
+    <h2>OpenWeatherMap 2가지 핵심 개선 트랙</h2>
+    <p class="lead">실제 Flutter Web·백엔드 코드 안정화(Case 01)와 사용자 가독성 중심의 메인 날씨 UX/UI 리디자인(Case 02)으로 나누어 해결했습니다.</p>
+
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge b-blue">CASE 01 / IMPLEMENTATION &amp; RECOVERY</span>
+        <span style="font-size:8pt; color:#64748b;">Flutter Web + Express + @google/genai</span>
+      </div>
+      <div style="font-size:13pt; font-weight:800; margin:6px 0 4px;">WeatherStyle 실동작 앱 UX 개선 &amp; 배포</div>
+      <p>날씨 조회·AI 코디 추천·로그인·우편번호 입력 흐름의 예외 처리와 최신 Gemini SDK 마이그레이션 및 GitHub Pages 배포</p>
+      <div class="grid3" style="margin-top:8px;">
+        <div><strong style="font-size:8pt; color:#425de8;">OWNERSHIP</strong><br/><span style="font-size:8.2pt;">오류 복구 뷰 · LoginScreen · 주소 다이얼로그 · 백엔드 SDK</span></div>
+        <div><strong style="font-size:8pt; color:#425de8;">KEY DECISION</strong><br/><span style="font-size:8.2pt;">프론트([다시 시도]) + 백엔드(기온 폴백) 이중 복구 보장</span></div>
+        <div><strong style="font-size:8pt; color:#425de8;">STACK</strong><br/><span style="font-size:8.2pt;">Flutter · Dart · Node.js · Express · @google/genai</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge b-green">CASE 02 / UX/UI REDESIGN (ASSIGNMENT P1)</span>
+        <span style="font-size:8pt; color:#64748b;">Galaxy S24+ (412×915) · Desktop (1440×900)</span>
+      </div>
+      <div style="font-size:13pt; font-weight:800; margin:6px 0 4px;">메인 날씨 모니터링 화면 시각화 개선안</div>
+      <p>단순 텍스트 나열과 정적 아이콘 중심 화면을 동적 날씨 그래픽·시간별 기온 그래프·원형 게이지·나침반 풍속 UI로 재설계</p>
+      <div class="grid3" style="margin-top:8px;">
+        <div><strong style="font-size:8pt; color:#425de8;">OWNERSHIP</strong><br/><span style="font-size:8.2pt;">문제 정의 · 정보 위계 재설계 · 시각화 컴포넌트 지침</span></div>
+        <div><strong style="font-size:8pt; color:#425de8;">KEY DECISION</strong><br/><span style="font-size:8.2pt;">수치 텍스트를 게이지·그래프·색상 상태로 치환해 인지 속도 단축</span></div>
+        <div><strong style="font-size:8pt; color:#425de8;">DELIVERABLE</strong><br/><span style="font-size:8.2pt;">Figma 프로토타입 · 스토리보드 · 통합 발표자료(8p)</span></div>
+      </div>
+    </div>
+
+    <div class="card-title">EVIDENCE MAP</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">비교 항목</th>
+          <th style="width:40%;">Case 01 · 실동작 앱 개선</th>
+          <th style="width:40%;">Case 02 · 메인 날씨 UX/UI 리디자인</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>해결 대상</strong></td><td>API 실패 시 무응답, 로그인·주소 입력 오류, 구형 SDK</td><td>수치 텍스트 피로감, 24h/7d 예보 경계 모호, 정적 화면</td></tr>
+        <tr><td><strong>핵심 산출물</strong></td><td><code>flutter_app/lib/main.dart</code>, <code>server/server.js</code></td><td><code>프로젝트 UX, UI 개선(Assignments).pptx</code>, Figma</td></tr>
+        <tr><td><strong>검증 방식</strong></td><td><code>flutter analyze(0)</code>, <code>flutter test</code>, Live API 200</td><td>Before/After 태스크 비교, 발표자료·보고서 검수</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <span>02 / Project Architecture &amp; Scope</span>
+      <span>FE / 03 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 04: CASE 01 OVERVIEW -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">03 / CASE STUDY 01 · WEATHERSTYLE IMPLEMENTATION</div>
+    <h2>WeatherStyle | 실시간 날씨·AI 코디 웹·앱 구현</h2>
+    <p class="lead">Open-Meteo 기상 데이터와 Gemini AI 추천을 연동하고, 프론트엔드와 백엔드 사이의 실패 경계를 안정화했습니다.</p>
+
+    <div class="card navy" style="margin-bottom:12px;">
+      <div class="kicker" style="color:#93c5fd;">SYSTEM / DATA BOUNDARY</div>
+      <div class="flow-row" style="margin-bottom:4px;">
+        <div class="flow-node" style="background:#1e293b; border-color:#334155;">
+          <strong style="color:#f8fafc;">Flutter Web / Mobile</strong>
+          <span style="color:#94a3b8;">기온 조회 · 로그인 · 주소 · _buildErrorView</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="flow-node" style="background:#1e293b; border-color:#334155;">
+          <strong style="color:#f8fafc;">Node.js Express (:3001)</strong>
+          <span style="color:#94a3b8;">Open-Meteo 기상 · @google/genai</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="flow-node" style="background:#1e293b; border-color:#334155;">
+          <strong style="color:#f8fafc;">Fallback &amp; Storage</strong>
+          <span style="color:#94a3b8;">기온별 폴백 추천 · MySQL/메모리</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="card-title">THE PROBLEM</div>
+        <ul>
+          <li>백엔드 미응답 또는 타임아웃 시 화면이 빈 상태로 멈춰 사용자가 이탈함</li>
+          <li>로그인/회원가입 입력 검증과 우편번호 주소 입력 흐름이 미흡함</li>
+          <li>기존 Gemini 호출 방식이 구형 SDK에 묶여 <code>gemini-4-hydrogen</code> 연동 불가</li>
+        </ul>
+      </div>
+      <div class="card tint">
+        <div class="card-title">MY RESPONSIBILITY</div>
+        <ul>
+          <li><code>_buildErrorView()</code> 원클릭 재시도 UI 및 상태 분기 구현</li>
+          <li><code>LoginScreen</code> UX 정리 및 우편번호·상세주소 입력 다이얼로그 추가</li>
+          <li><code>server/server.js</code> 신규 SDK 전환, README 문서화, GitHub Pages 배포</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <div class="kicker">ROLE / SCOPE</div>
+        <strong>개인 프로젝트 · FE/BE</strong>
+        <p style="font-size:8pt; margin-top:3px;">UX 개선 · 코드 수정 · 테스트 · 배포</p>
+      </div>
+      <div class="card">
+        <div class="kicker">TECH STACK</div>
+        <strong>Flutter · Node.js</strong>
+        <p style="font-size:8pt; margin-top:3px;">Dart · Express · @google/genai</p>
+      </div>
+      <div class="card">
+        <div class="kicker">LIVE DEPLOY</div>
+        <strong>GitHub Pages</strong>
+        <p style="font-size:8pt; margin-top:3px;">kim3080.github.io/Weatheroutfitmap</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>03 / Case Study 01 · WeatherStyle</span>
+      <span>FE / 04 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 05: CASE 01 SCREENSHOTS & UX -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">04 / CASE 01 · LIVE UI &amp; FORM UX</div>
+    <h2>실제 배포 화면과 로그인·주소 입력 UX 개선</h2>
+    <p class="lead">웹과 모바일 환경 모두에서 즉시 접근 가능하도록 배포 허브를 구성하고, 사용자 입력 흐름의 마찰을 줄였습니다.</p>
+
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="screenshot-box">
+        <img src="file:///C:/Users/User/Downloads/OpenWeatherMap_웹_메인화면.png" alt="OpenWeatherMap 웹 메인화면" />
+        <div style="font-size:7.8pt; color:#64748b; margin-top:5px;">실제 배포 웹 허브 (kim3080.github.io/Weatheroutfitmap)</div>
+      </div>
+      <div class="screenshot-box">
+        <img src="file:///C:/Users/User/Downloads/OpenWeatherMap_모바일_메인화면.png" alt="OpenWeatherMap 모바일 메인화면" />
+        <div style="font-size:7.8pt; color:#64748b; margin-top:5px;">모바일 뷰포트 화면</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">1. LoginScreen 인증 UX 개선</div>
+        <ul>
+          <li>이메일/비밀번호 공백 및 형식 오류 시 제출 전 즉각 피드백 제공</li>
+          <li>로그인·회원가입 전환 및 게스트 둘러보기 동선 단순화</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">2. 우편번호·주소 입력 다이얼로그</div>
+        <ul>
+          <li>주문·프로필 설정 시 우편번호와 기본/상세 주소를 분리 입력</li>
+          <li>입력값 누락 방지 검증 후 상태에 즉시 반영</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>04 / Case 01 · Live UI &amp; Form UX</span>
+      <span>FE / 05 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 06: CASE 01 ASYNC ERROR RECOVERY -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">05 / CASE 01 · ASYNC STATE &amp; ERROR RECOVERY</div>
+    <h2>실패 상태에서도 멈추지 않는 복구 UX 설계</h2>
+    <p class="lead">비동기 날씨·코디 요청이 실패하더라도 사용자가 원인을 이해하고 한 번의 탭으로 재요청할 수 있도록 상태를 분리했습니다.</p>
+
+    <div class="grid3" style="margin-bottom:10px;">
+      <div class="card">
+        <span class="badge b-blue">01 / LOADING</span>
+        <div class="card-title" style="margin-top:5px;">진행 상태 명시</div>
+        <p>날씨·Gemini 응답 대기 중 스피너와 안내 문구로 중복 요청 방지</p>
+      </div>
+      <div class="card">
+        <span class="badge b-red">02 / ERROR VIEW</span>
+        <div class="card-title" style="margin-top:5px;">_buildErrorView()</div>
+        <p>에러 아이콘, 원인 설명, [다시 시도] 버튼을 화면 중앙에 배치</p>
+      </div>
+      <div class="card">
+        <span class="badge b-green">03 / RECOVERY</span>
+        <div class="card-title" style="margin-top:5px;">상태 복구</div>
+        <p>재시도 탭 시 에러 상태를 초기화하고 fetchRecommend 재실행</p>
+      </div>
+    </div>
+
+    <div class="code-box">// flutter_app/lib/main.dart — 오류 상태 분기 및 [다시 시도] 복구 뷰 패턴
+Widget _buildErrorView(String message, VoidCallback onRetry) {
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.cloud_off, size: 48, color: Color(0xFFFF5252)),
+        const SizedBox(height: 12),
+        Text(message, textAlign: TextAlign.center),
+        const SizedBox(height: 16),
+        ElevatedButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: const Text('다시 시도'),
+        ),
+      ],
+    ),
+  );
+}</div>
+
+    <div class="note-box">
+      <strong>UX 효과:</strong> 네트워크 일시 장애나 로컬 서버 미실행 상황에서도 앱이 흰 화면으로 멈추지 않고 사용자가 즉시 복구 동작을 선택할 수 있습니다.
+    </div>
+
+    <div class="footer">
+      <span>05 / Case 01 · Async Error Recovery</span>
+      <span>FE / 06 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 07: CASE 01 GEMINI SDK MIGRATION -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">06 / CASE 01 · GEMINI SDK MIGRATION &amp; FALLBACK</div>
+    <h2>@google/genai 신규 SDK 전환과 서버 폴백</h2>
+    <p class="lead">백엔드 <code>server/server.js</code>를 공식 <code>@google/genai</code> SDK와 <code>gemini-4-hydrogen</code> 모델로 전환하고 안전 폴백을 결합했습니다.</p>
+
+    <div class="code-box">// server/server.js — @google/genai 신규 SDK 및 gemini-4-hydrogen 연동
+const { GoogleGenAI } = require('@google/genai');
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const gemini = GEMINI_API_KEY ? new GoogleGenAI({ apiKey: GEMINI_API_KEY }) : null;
+const GEMINI_MODEL = 'gemini-4-hydrogen';
+
+let aiRecommendation;
+try {
+  if (!gemini) throw new Error('GEMINI_API_KEY 미설정');
+  const aiRes = await gemini.interactions.create({
+    model: GEMINI_MODEL,
+    input: `현재 날씨: ${cityName}, ${temperature}°C, ${weatherStatus}, 습도 ${humidity}%, 풍속 ${windSpeed}m/s\n사용자: ${userAge} ${userStyle} 스타일\n날씨에 맞는 오늘의 코디를 3~4문장으로 추천해주세요.`,
+  });
+  aiRecommendation = aiRes.output_text || fallbackRecommendation(temperature, weatherStatus, userAge, userStyle);
+} catch (e) {
+  console.error('AI 추천 오류 (폴백 사용):', e.message);
+  aiRecommendation = fallbackRecommendation(temperature, weatherStatus, userAge, userStyle);
+}</div>
+
+    <div class="grid2" style="margin-top:12px;">
+      <div class="card">
+        <div class="card-title">기존 문제</div>
+        <p>구형 SDK 의존성과 API 키 미설정 시 500 오류가 그대로 클라이언트에 전달되어 날씨 정보까지 함께 깨졌습니다.</p>
+      </div>
+      <div class="card tint">
+        <div class="card-title">개선 결과</div>
+        <p>신규 <code>interactions.create</code> 규격으로 교체하고, 예외 발생 시 기온 구간별 <code>fallbackRecommendation()</code>이 200 응답을 보장합니다.</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>06 / Case 01 · Gemini SDK Migration</span>
+      <span>FE / 07 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 08: CASE 01 VERIFICATION -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">07 / CASE 01 · VERIFICATION &amp; DEPLOYMENT</div>
+    <h2>정적 분석 · 위젯 테스트 · 라이브 API 실측 검증</h2>
+    <p class="lead">교육용 가상 수치가 아닌, 2026-12 실제 개발 환경에서 실행하고 확인한 테스트·배포 결과만 기록합니다.</p>
+
+    <div class="card-title">ACTUAL VERIFICATION LOGS (2026-12 실측)</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">검증 항목</th>
+          <th style="width:36%;">실행 명령 / 대상</th>
+          <th style="width:40%;">실측 결과</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Flutter 정적 분석</strong></td>
+          <td><code>flutter analyze</code></td>
+          <td><span class="badge b-green">PASS</span> 0 error (Android SDK·프로젝트 복원 후)</td>
+        </tr>
+        <tr>
+          <td><strong>Flutter 테스트</strong></td>
+          <td><code>flutter test</code></td>
+          <td><span class="badge b-green">PASS</span> All tests passed!</td>
+        </tr>
+        <tr>
+          <td><strong>Gemini 라이브 API</strong></td>
+          <td><code>@google/genai</code> (<code>gemini-4-hydrogen</code>)</td>
+          <td><span class="badge b-green">PASS</span> 실제 기상 데이터 기반 추천 텍스트 200 반환</td>
+        </tr>
+        <tr>
+          <td><strong>웹 정적 배포</strong></td>
+          <td>GitHub Pages (<code>gh-pages</code> <code>6573cc9</code>)</td>
+          <td><span class="badge b-green">PASS</span> <code>https://kim3080.github.io/Weatheroutfitmap/</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      <strong>환경 복원 기록:</strong> 손실되었던 <code>flutter_app/android/</code> 및 Flutter SDK 경로를 복원해 모바일/웹 빌드와 테스트 파이프라인이 재현 가능하도록 정비했습니다.
+    </div>
+
+    <div class="grid2" style="margin-top:12px;">
+      <div class="card">
+        <div class="card-title">입력·복구 시나리오 검증 (Manual &amp; Widget)</div>
+        <ul>
+          <li><strong>흐름 1 · 오류 복구:</strong> 네트워크 단절 → <code>_buildErrorView()</code> 노출 → <code>[다시 시도]</code> 탭 → 정상 재요청 확인</li>
+          <li><strong>흐름 2 · 로그인 검증:</strong> 공백·잘못된 이메일 형식 입력 시 제출 차단 및 안내 메시지 표시</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">남은 한계 및 다음 검증</div>
+        <ul>
+          <li>실사용자 대상 A/B 태스크 완료율·체감 속도 측정은 미실시(추후 과제)</li>
+          <li>로컬 백엔드(<code>localhost:3001</code>) 미실행 시 기온 폴백/오류 복구 뷰로 안전 전환</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>07 / Case 01 · Verification</span>
+      <span>FE / 08 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 09: CASE 02 UX/UI REDESIGN OVERVIEW -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">08 / CASE STUDY 02 · WEATHER MONITORING UX/UI REDESIGN</div>
+    <h2>메인 날씨 모니터링 화면 UX/UI 개선안 (P1)</h2>
+    <p class="lead"><code>프로젝트 UX, UI 개선(Assignments).pptx</code>에서 정의한 기존 날씨 화면의 가독성·체감 부족 문제를 시각적 정보 구조로 해결했습니다.</p>
+
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="card">
+        <span class="badge b-red">현상 및 문제점 (BEFORE)</span>
+        <div class="card-title" style="margin-top:6px;">단순 텍스트 나열과 시각적 피로</div>
+        <ul>
+          <li><strong>텍스트 중심 데이터:</strong> 기온·습도·풍속·미세먼지가 단순 숫자로 늘어져 순간 가독성 저하</li>
+          <li><strong>예보 구분 미흡:</strong> 24시간 예보와 7일간 예보 경계가 모호해 탐색 피로 발생</li>
+          <li><strong>날씨 변화 체감 부족:</strong> 정적 배경과 아이콘으로 기상 상황 직관 인지 어려움</li>
+        </ul>
+      </div>
+      <div class="card tint">
+        <span class="badge b-blue">개선 목표 (PRIORITY P1 상)</span>
+        <div class="card-title" style="margin-top:6px;">직관적 시각화 &amp; 감성 인터랙션</div>
+        <ul>
+          <li><strong>데이터 가독성 확보:</strong> 원형 게이지(안전/주의/경고) 및 나침반 풍속 도입</li>
+          <li><strong>예보 위계 분리:</strong> 시간별 기온 그래프 + 아이콘 결합형 카드</li>
+          <li><strong>실시간 비주얼 테마:</strong> 비·눈·맑음·밤/낮 상태별 배경 컬러/애니메이션 전환</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">기대 효과 (UX/UI Improvement Goal)</div>
+      <div class="grid2">
+        <div>
+          <strong>1. 정보 전달력 향상</strong>
+          <p>수치 데이터를 그래프 및 원형 게이지로 전환해 즉각적인 기상 상태 파악 가능</p>
+        </div>
+        <div>
+          <strong>2. 체류 시간 및 만족도 증가</strong>
+          <p>날씨 변화에 반응하는 다크모드·비주얼 테마와 빠른 도시 전환 인터랙션 제공</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>08 / Case Study 02 · UX/UI Redesign</span>
+      <span>FE / 09 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 10: CASE 02 BEFORE / AFTER -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">09 / CASE 02 · BEFORE / AFTER COMPARISON</div>
+    <h2>화면 구성 변경: 텍스트 리스트에서 대시보드로</h2>
+    <p class="lead">사용자가 현재 기온과 향후 변화, 세부 위험 요소를 1초 안에 파악할 수 있도록 4가지 핵심 영역을 Before/After로 재설계했습니다.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">개선 영역</th>
+          <th style="width:36%;">현재 (Before)</th>
+          <th style="width:44%;">개선안 (After)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>상단 비주얼</strong></td>
+          <td>정적 아이콘 + 텍스트 위주</td>
+          <td>동적 날씨 그래픽, 기온 기반 실시간 배경 컬러/애니메이션 변경</td>
+        </tr>
+        <tr>
+          <td><strong>시간대별 예보</strong></td>
+          <td>텍스트 중심 가로 스크롤</td>
+          <td>시간별 기온 선형 그래프 + 날씨 아이콘 결합형 카드</td>
+        </tr>
+        <tr>
+          <td><strong>세부 기상 정보</strong></td>
+          <td>단순 2열 텍스트 리스트</td>
+          <td>그리드 형태의 대시보드 카드 (원형 게이지 + 나침반)</td>
+        </tr>
+        <tr>
+          <td><strong>위치 전환</strong></td>
+          <td>메뉴 진입 후 도시 변경</td>
+          <td>상단 드롭다운 또는 등록된 주요 도시 간 빠른 스와이프 전환</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid2" style="margin-top:10px; margin-bottom:10px;">
+      <div class="card">
+        <span class="badge b-red">BEFORE · 텍스트 나열</span>
+        <div style="margin-top:6px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:8px; font-size:8pt; color:#475569;">
+          <div>성남시 · 14°C · 맑음</div>
+          <div style="margin-top:4px; border-top:1px dashed #e2e8f0; padding-top:4px;">습도: 55% | 미세먼지: 48 | 풍속: 4.2m/s</div>
+          <div style="margin-top:4px; color:#94a3b8;">12시 12° · 15시 15° · 18시 17° (단순 텍스트)</div>
+        </div>
+      </div>
+      <div class="card tint">
+        <span class="badge b-blue">AFTER · 시각화 대시보드</span>
+        <div style="margin-top:6px; background:#0f172a; color:#f8fafc; border-radius:8px; padding:8px; font-size:8pt;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:12pt;">14° ☀️</strong>
+            <span style="color:#93c5fd;">↑17° ↓6° · 📍성남시 ▾</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <span class="badge b-green">습도 55% 안전</span>
+            <span class="badge b-amber">미세먼지 48 주의</span>
+            <span class="badge b-blue">🧭 NW 4.2m/s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-top:6px;">UI 원리 기반 설계 검증</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">UI 원리</th>
+          <th style="width:45%;">디자인 결정</th>
+          <th style="width:35%;">사용자 검증 질문</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Recognition</strong></td><td>안전(초록)·주의(주황)·경고(빨강) 색상 원형 게이지</td><td>수치를 읽지 않고도 위험도를 바로 아는가?</td></tr>
+        <tr><td><strong>Hierarchy</strong></td><td>최상단 초대형 현재 기온 + <code>↑</code> 최고 / <code>↓</code> 최저 명시</td><td>가장 중요한 기온 정보가 첫 시선에 들어오는가?</td></tr>
+        <tr><td><strong>Efficiency</strong></td><td>상단 드롭다운 및 주요 도시 스와이프 전환</td><td>메뉴 depth 없이 도시를 바로 바꿀 수 있는가?</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <span>09 / Case 02 · Before / After</span>
+      <span>FE / 10 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 11: CASE 02 VISUALIZATION & RESPONSIVE SPEC -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">10 / CASE 02 · UI VISUALIZATION &amp; RESPONSIVE SPEC</div>
+    <h2>세부 UI 지침과 Galaxy S24+ 반응형 배치</h2>
+    <p class="lead">모바일(Galaxy S24+ · <code>412×915</code>)과 웹(<code>1440×900</code>)에서 동일한 사용자 Task가 유지되도록 정보 위계를 정의했습니다.</p>
+
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="card-title">UI 세부 요소 지침 (4대 컴포넌트)</div>
+        <ul>
+          <li><strong>메인 기온 표시:</strong> 가장 큰 폰트 최상단 배치 + 상하 화살표(<code>↑</code>/<code>↓</code>) 최고·최저 기온</li>
+          <li><strong>습도·미세먼지 게이지:</strong> 원형 게이지로 안전/주의/경고 상태 색상 구분</li>
+          <li><strong>풍속 나침반:</strong> 바람개비 아이콘 + 나침반 기반 바람 방향 시각화</li>
+          <li><strong>다크모드·날씨 테마:</strong> 비·눈·맑음·밤/낮 상태별 전체 톤앤매너 자동 전환</li>
+        </ul>
+      </div>
+      <div class="card tint">
+        <div class="card-title">Galaxy S24+ (412×915) vs Desktop 배치</div>
+        <ul>
+          <li><strong>모바일 (412×915):</strong> Safe Area 상단 40px/하단 24px, 상단 도시 드롭다운 + <code>☰</code> 측바 + 하단 네비게이션 바</li>
+          <li><strong>데스크톱 (1440×900):</strong> 좌측 요약 카드 + 우측 24시간 그래프·대시보드 2열 그리드 병렬 노출</li>
+          <li><strong>공통 계약:</strong> 화면 크기가 바뀌어도 기온·게이지·예보 우선순위 동일 유지</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:12px;">
+      <div class="card">
+        <div class="card-title">DESKTOP (1440×900) · 병렬 대시보드</div>
+        <div style="border:1px solid #cbd5e1; border-radius:8px; background:#fff; padding:8px; display:grid; grid-template-columns:1fr 1.4fr; gap:8px; font-size:7.6pt;">
+          <div style="background:#0f172a; color:#fff; border-radius:6px; padding:8px; text-align:center;">
+            <strong>서울 14°</strong><br/><span style="color:#93c5fd;">↑17° ↓6°</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <div style="background:#f1f5f9; border-radius:4px; padding:5px;">24h 그래프</div>
+            <div style="background:#f1f5f9; border-radius:4px; padding:5px;">습도 게이지</div>
+            <div style="background:#f1f5f9; border-radius:4px; padding:5px;">미세먼지</div>
+            <div style="background:#f1f5f9; border-radius:4px; padding:5px;">풍속 나침반</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">MOBILE (Galaxy S24+ · 412×915) · 단일 열</div>
+        <div style="width:140px; margin:0 auto; border:2px solid #1e293b; border-radius:14px; background:#fff; padding:6px; font-size:7.2pt; text-align:center;">
+          <div style="background:#e2e8f0; border-radius:4px; padding:2px; margin-bottom:4px;">☰ · 📍서울 ▾ · 🌙</div>
+          <div style="background:#0f172a; color:#fff; border-radius:6px; padding:6px; margin-bottom:4px;">14° ☀️ ↑17° ↓6°</div>
+          <div style="background:#f1f5f9; border-radius:4px; padding:4px; margin-bottom:4px;">24h 그래프 · 게이지</div>
+          <div style="border-top:1px solid #cbd5e1; padding-top:3px; color:#64748b;">메인 · 주간 · 도시 · 테마</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>산출물 연계:</strong> 위 지침은 [FIGMA_GUIDE.md], [storyboard.pdf], [OpenWeatherMap_UX_UI_개선_통합발표자료.pdf](8p)에 일관되게 문서화되어 있습니다.
+    </div>
+
+    <div class="footer">
+      <span>10 / Case 02 · Visualization &amp; Responsive</span>
+      <span>FE / 11 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 12: DESIGN SYSTEM -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">11 / DESIGN SYSTEM &amp; STATE CONTRACT</div>
+    <h2>일관된 디자인 토큰과 상태 모델</h2>
+    <p class="lead">OpenWeatherMap 모바일·웹 화면 전반에 공통 색상 토큰과 명시적 인터랙션 상태를 적용했습니다.</p>
+
+    <div class="grid2" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="card-title">FOUNDATION TOKENS</div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <div class="swatch"><div class="swatch-color" style="background:#111111;"></div><div><strong>Primary Ink / #111111</strong><br/><span style="font-size:8pt;">주요 CTA 버튼 · 핵심 수치 강조</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#425DE8;"></div><div><strong>Interactive Accent / #425DE8</strong><br/><span style="font-size:8pt;">활성 탭 · 포커스 · 그래프 하이라이트</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#FF5252;"></div><div><strong>Error &amp; Alert / #FF5252</strong><br/><span style="font-size:8pt;">네트워크 오류 · 미세먼지 경고</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#F5F5F5;"></div><div><strong>Surface / #FFFFFF · #F5F5F5</strong><br/><span style="font-size:8pt;">콘텐츠 구분 카드 · 1px #E5E5E5 경계</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">TYPOGRAPHY &amp; SPACING SCALE</div>
+        <ul>
+          <li><strong>Display Temp:</strong> 56~64px Bold (최상단 현재 기온)</li>
+          <li><strong>Heading:</strong> 20~24px SemiBold (섹션·도시명)</li>
+          <li><strong>Body:</strong> 14~15px Regular (예보·추천 설명)</li>
+          <li><strong>Caption:</strong> 12px Regular (단위·보조 라벨)</li>
+          <li><strong>Radius:</strong> 카드 12~16px · 버튼 8~10px</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-title">COMPONENT STATE MODEL</div>
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:6px; margin-bottom:12px;">
+      <div class="state-btn" style="background:#111111; color:#fff;">Default</div>
+      <div class="state-btn" style="background:#334155; color:#fff;">Hover</div>
+      <div class="state-btn" style="background:#111111; color:#fff; outline:3px solid #425DE8; outline-offset:2px;">Focus</div>
+      <div class="state-btn" style="background:#E2E8F0; color:#64748B;">Disabled</div>
+      <div class="state-btn" style="background:#FF5252; color:#fff;">Error / Retry</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">원칙</th>
+          <th style="width:76%;">코드 · 디자인 시스템 반영 규칙</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Single Source</strong></td><td>색상·라운드(12~16px)·타이포 위계를 <code>FIGMA_GUIDE.md</code>와 Flutter 테마에서 공통 정의</td></tr>
+        <tr><td><strong>Explicit Error State</strong></td><td>모든 비동기 요청에 Loading / Success / Error(<code>#FF5252</code> + <code>[다시 시도]</code>) 상태 명시</td></tr>
+        <tr><td><strong>Responsive Parity</strong></td><td>Galaxy S24+(<code>412×915</code>)와 Desktop(<code>1440×900</code>)에서 핵심 기온·게이지 우선순위 동일 유지</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <span>11 / Design System</span>
+      <span>FE / 12 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 13: DELIVERY PRACTICE -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">12 / DELIVERY PRACTICE &amp; DECISION LOG</div>
+    <h2>개선 과정과 기술 판단의 트레이드오프</h2>
+    <p class="lead">단순 화면 리디자인에 그치지 않고, 구현·테스트·배포 전 과정에서 내린 판단과 비용을 기록했습니다.</p>
+
+    <div class="flow-row" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;">
+      <div class="flow-node"><strong>01 DEFINE</strong><span>기상 UI 문제 정의</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-node"><strong>02 DESIGN</strong><span>게이지·오류복구 설계</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-node"><strong>03 IMPLEMENT</strong><span>Flutter·Gemini 구현</span></div>
+      <div class="arrow">→</div>
+      <div class="flow-node"><strong>04 VERIFY</strong><span>analyze·test·배포</span></div>
+    </div>
+
+    <div class="card-title">DECISION RECORD</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">문제</th>
+          <th style="width:38%;">기술 판단</th>
+          <th style="width:38%;">트레이드오프 &amp; 대응</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>네트워크 실패 무응답</strong></td>
+          <td><code>_buildErrorView()</code> [다시 시도] 복구 UI 도입</td>
+          <td>코드 분기 추가 → 공통 에러 위젯으로 재사용성 유지</td>
+        </tr>
+        <tr>
+          <td><strong>외부 AI 호출 장애</strong></td>
+          <td><code>@google/genai</code> 전환 + 기온 기반 폴백 병행</td>
+          <td>폴백 시 문구 고정 → 기본 코디 규칙으로 서비스 중단 방지</td>
+        </tr>
+        <tr>
+          <td><strong>정적 텍스트 가독성</strong></td>
+          <td>원형 게이지·나침반·24h 기온 그래프 시각화 설계</td>
+          <td>초기 레이아웃 복잡도 증가 → 그리드 카드로 정보 위계 정리</td>
+        </tr>
+        <tr>
+          <td><strong>GitHub Pages 경로</strong></td>
+          <td><code>gh-pages</code> 브랜치 정적 빌드 분리 배포</td>
+          <td>로컬 루트와 <code>base-href</code> 차이 → 배포 스크립트로 관리</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      <strong>회고:</strong> UX/UI 개선은 예쁜 화면을 그리는 것이 아니라, <em>네트워크가 끊겼을 때 복구할 수 있는 경로</em>와 <em>사용자가 기상 수치를 1초 만에 이해할 수 있는 위계</em>를 만드는 작업임을 확인했습니다.
+    </div>
+
+    <div class="footer">
+      <span>12 / Delivery Practice</span>
+      <span>FE / 13 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 14: EVIDENCE INDEX -->
+  <section class="page">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">13 / EVIDENCE INDEX</div>
+    <h2>직접 열어 확인 가능한 실제 증거 목록</h2>
+    <p class="lead">포트폴리오 내 모든 구현과 검증 기록은 아래 저장소·배포 URL·발표 문서에서 직접 확인하실 수 있습니다.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">증거 유형</th>
+          <th style="width:38%;">경로 / 링크</th>
+          <th style="width:40%;">확인 가능한 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GitHub Repository</strong></td>
+          <td><code>github.com/kim3080/Weatheroutfitmap</code></td>
+          <td>Flutter 앱, Node.js 백엔드, 커밋 이력 (<code>main</code> <code>0ef68d2</code> · <code>gh-pages</code> <code>6573cc9</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Live Web Demo</strong></td>
+          <td><code>kim3080.github.io/Weatheroutfitmap/</code></td>
+          <td>Flutter Web 정적 배포 허브 및 실제 웹/모바일 화면</td>
+        </tr>
+        <tr>
+          <td><strong>Analyze &amp; Test Logs</strong></td>
+          <td><code>flutter analyze</code> · <code>flutter test</code></td>
+          <td>정적 분석 0 error 및 위젯 테스트 All tests passed!</td>
+        </tr>
+        <tr>
+          <td><strong>UX/UI Deliverables</strong></td>
+          <td><code>OpenWeatherMap_UX_UI_개선_통합발표자료.pdf</code><br/><code>storyboard.pdf</code> · <code>FIGMA_GUIDE.md</code></td>
+          <td>8쪽 통합 발표자료, 스토리보드, Galaxy S24+ (412×915) Figma 가이드</td>
+        </tr>
+        <tr>
+          <td><strong>Weekly UX Reports</strong></td>
+          <td><code>docs/WEEK_9_12_UX_REPORT.md</code><br/><code>docs/WEEK_13_15_UX_REPORT.md</code></td>
+          <td>9~15주차 UX/UI 개선 및 구현 주차별 보고서</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid2" style="margin-top:14px;">
+      <div class="card">
+        <div class="card-title">채용 담당자용 30초 경로</div>
+        <p><strong>02쪽(역량 요약) → 03쪽(2대 개선 트랙) → 15쪽(연락처)</strong> 순서로 직무 적합성과 핵심 성과를 빠르게 확인하실 수 있습니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">기술 면접관용 심화 경로</div>
+        <p><strong>06-08쪽(오류 복구·Gemini SDK·테스트) → 09-11쪽(날씨 시각화 UX/UI 개선안) → 13쪽(의사결정)</strong>에서 근거를 확인하실 수 있습니다.</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>13 / Evidence Index</span>
+      <span>FE / 14 — 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 15: CONTACT -->
+  <section class="page dark">
+    <div class="top-bar">
+      <span>김재호 / OPENWEATHERMAP PORTFOLIO</span>
+      <span>2026</span>
+    </div>
+    <div class="kicker">14 / CONTACT · APPLICATION</div>
+    <h1 class="cover-title" style="font-size:28pt; margin-top:12mm;">
+      Design clarity,<br/>backed by <span class="accent">working code.</span>
+    </h1>
+    <p class="cover-sub" style="margin-top:10px;">
+      사용자 관점의 UX/UI 문제 정의부터 오류 없는 프론트엔드 구현·검증까지 끝까지 책임지는 개발자가 되겠습니다.
+    </p>
+
+    <div class="card dark-box" style="margin-top:12mm;">
+      <div class="kicker" style="color:#93c5fd;">APPLICANT INFORMATION</div>
+      <table style="color:#e2e8f0; margin-top:4px;">
+        <tbody>
+          <tr><td style="border-color:#334155; width:26%; color:#94a3b8;">NAME</td><td style="border-color:#334155;">김재호 / KIM JAEHO</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">ROLE</td><td style="border-color:#334155;">Frontend / UI Engineer</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">FOCUS</td><td style="border-color:#334155;">Flutter · Dart · React · Node.js · UX/UI Design</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">EDUCATION</td><td style="border-color:#334155;">신구대학교 소프트웨어공학 (2024136091)</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">EMAIL</td><td style="border-color:#334155;">2024136091@g.shingu.ac.kr</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">GITHUB</td><td style="border-color:#334155;">github.com/kim3080/Weatheroutfitmap</td></tr>
+          <tr><td style="border-color:#334155; color:#94a3b8;">LIVE DEMO</td><td style="border-color:#334155;">https://kim3080.github.io/Weatheroutfitmap/</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card dark-box" style="margin-top:12px; border-left:3.5px solid #818cf8;">
+      <div style="font-size:8.8pt; font-weight:700; color:#f8fafc; margin-bottom:4px;">제출 전 최종 검증 완료</div>
+      <p style="font-size:8.2pt; color:#cbd5e1;">이 포트폴리오는 OpenWeatherMap 프로젝트의 실제 코드, flutter analyze/test 로그, 발표 문서 및 배포 URL만을 근거로 작성되었습니다.</p>
+    </div>
+
+    <div class="footer">
+      <span>Thank you for reviewing my work. · KIM JAEHO</span>
+      <span>FE / 15 — 15</span>
+    </div>
+  </section>
+
+</body>
+</html>

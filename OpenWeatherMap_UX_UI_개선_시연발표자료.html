@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>OpenWeatherMap UX/UI 개선 — 시연 포함 최종 발표자료 (김재호)</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif;
+      background: #cbd5e1;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      background: #f8fafc;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      padding: 13mm 17mm 11mm;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .slide.dark {
+      background: linear-gradient(150deg, #0f172a 0%, #172554 60%, #0f172a 100%);
+      color: #f8fafc;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 8.8pt;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 6px;
+    }
+    .slide.dark .eyebrow {
+      background: rgba(129, 140, 248, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+
+    h1 { font-size: 31pt; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; margin-top: 8mm; }
+    h1 .hl { color: #818cf8; }
+    h2 { font-size: 19pt; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #0f172a; }
+    .slide.dark h2 { color: #f8fafc; }
+    .sub { font-size: 10.5pt; color: #475569; margin-top: 4px; margin-bottom: 11px; }
+    .slide.dark .sub { color: #cbd5e1; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .demo-layout { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 16px; flex: 1; align-items: stretch; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .card.tint { background: #eef2ff; border-color: #c7d2fe; }
+    .card.dark-card { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.16); color: #f8fafc; }
+    .card h3 { font-size: 10.8pt; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+    .card.dark-card h3 { color: #f8fafc; }
+    .card p, .card li { font-size: 9.2pt; line-height: 1.52; color: #334155; }
+    .card.dark-card p, .card.dark-card li { color: #cbd5e1; }
+    .card ul { padding-left: 15px; }
+    .card li { margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 8.9pt; border-radius: 10px; overflow: hidden; }
+    th, td { border: 1px solid #dbe3ef; padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { background: #eef2ff; color: #1e1b4b; font-weight: 700; }
+
+    /* Browser Mockup for Foolproof Demo Slides */
+    .browser {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    .browser-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8pt;
+    }
+    .dots { display: flex; gap: 5px; align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .url-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #93c5fd;
+      font-family: "Consolas", monospace;
+      font-size: 7.8pt;
+    }
+    .user-chip {
+      background: #425de8;
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 7.8pt;
+    }
+    .browser-body {
+      padding: 13px 15px;
+      flex: 1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 7.8pt;
+      font-weight: 700;
+    }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+
+    .search-input {
+      background: #ffffff;
+      border: 2px solid #425de8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5pt;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 7px;
+      border-top: 1px solid #dbe3ef;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.2pt;
+      color: #64748b;
+    }
+    .slide.dark .footer { border-top-color: rgba(255,255,255,0.15); color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 01: COVER -->
+  <section class="slide dark">
+    <span class="eyebrow">신구대학교 소프트웨어공학 · 프로젝트 UX/UI 개선 최종 시연·발표</span>
+    <h1>OpenWeatherMap UX/UI 개선<br/><span class="hl">기온만 보지 말고, 입을 옷까지 한눈에.</span></h1>
+    <p class="sub" style="font-size:12pt; margin-top:10px;">
+      6단계 사용자 여정 시연 화면 + Nielsen 10대 휴리스틱 매핑 + 오류 복구 UX 개선 통합본
+    </p>
+
+    <div class="grid3" style="margin-top:14mm;">
+      <div class="card dark-card">
+        <h3>발표자 · 사용자</h3>
+        <p><strong>김재호 (2024136091)</strong><br/>컴퓨터소프트웨어과<br/>2024136091@g.shingu.ac.kr</p>
+      </div>
+      <div class="card dark-card">
+        <h3>서비스 · 포트폴리오 주소</h3>
+        <p>검색/코디 앱: <code>weather-outfit.apps.grok.bot/search</code><br/>포트폴리오 웹: <code>kim3080.github.io/Weatheroutfitmap/</code></p>
+      </div>
+      <div class="card dark-card">
+        <h3>핵심 시연 포인트</h3>
+        <p>① 오타 복구 검색(<code>서을→서울</code>) · ② 시각화 게이지<br/>③ 기온 색 구간 코디 · ④ <code>[다시 시도]</code> 오류 복구</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>OpenWeatherMap UX/UI 개선 시연 발표자료 · 김재호 (2024136091)</span>
+      <span>01 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: PROBLEM & GOAL -->
+  <section class="slide">
+    <span class="eyebrow">01 · PROBLEM &amp; UX GOAL (PRIORITY P1)</span>
+    <h2>기존 날씨 화면의 3가지 한계와 개선 목표</h2>
+    <p class="sub">단순 수치 나열 위주의 기존 기상 화면에서 사용자가 겪는 인지 피로와 행동 단절을 해결했습니다.</p>
+
+    <div class="grid3" style="margin-bottom:12px;">
+      <div class="card">
+        <span class="badge b-red">한계 01 · 판단의 단절</span>
+        <h3 style="margin-top:6px;">숫자만 보여주고 행동은 사용자 몫</h3>
+        <p>기온·습도·풍속 텍스트만 나열되어 오늘 어떤 옷을 입을지, 우산을 챙겨야 할지 매번 스스로 계산해야 했습니다.</p>
+      </div>
+      <div class="card">
+        <span class="badge b-red">한계 02 · 정보 분산과 경계 모호</span>
+        <h3 style="margin-top:6px;">24시간 / 주간 예보 탐색 피로</h3>
+        <p>체감온도·강수·미세먼지가 흩어져 있고 시간별 예보와 주간 예보 경계가 모호해 스크롤 피로감이 컸습니다.</p>
+      </div>
+      <div class="card">
+        <span class="badge b-red">한계 03 · 예외 상황 무응답</span>
+        <h3 style="margin-top:6px;">검색 오타·네트워크 실패 시 이탈</h3>
+        <p>도시명 오타 입력 시 빈 결과만 나오거나, API 오류 시 재시도 버튼이 없어 화면이 멈추는 결함이 있었습니다.</p>
+      </div>
+    </div>
+
+    <div class="card tint">
+      <h3>핵심 UX/UI 개선 방향 (Before → After)</h3>
+      <div class="grid3" style="margin-top:6px;">
+        <div><strong>① 검색 오타 자동 제안:</strong> <code>서을</code> 입력 시 <code>서울</code> 즉시 추천 및 읍·면·동 검색 지원</div>
+        <div><strong>② 1초 인지 시각화:</strong> 시간별 기온 그래프 + 습도/미세먼지 원형 게이지 + 풍속 나침반</div>
+        <div><strong>③ 행동 직결 &amp; 복구:</strong> 기온 색 구간 코디·우산 배너 + 실패 시 <code>[다시 시도]</code> 버튼</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>01 · Problem Definition &amp; UX Goal</span>
+      <span>02 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: STORYBOARD & NIELSEN 10H -->
+  <section class="slide">
+    <span class="eyebrow">02 · UX STORYBOARD &amp; NIELSEN 10 HEURISTICS</span>
+    <h2>6단계 사용자 여정 및 휴리스틱 설계 근거</h2>
+    <p class="sub">아래 6단계 시연 순서는 각 단계마다 Jakob Nielsen의 사용성 휴리스틱 원칙에 매핑되어 있습니다.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:15%;">시연 단계</th>
+          <th style="width:27%;">사용자 행동 (User Task)</th>
+          <th style="width:30%;">개선된 화면 반응 (UI Response)</th>
+          <th style="width:28%;">적용된 Nielsen 휴리스틱</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Step 1 · 홈 진입</strong></td>
+          <td>웹/앱 접속 및 사용자 프로필 확인</td>
+          <td>검색·현재 위치·즐겨찾기 3대 핵심 진입점 집중 배치</td>
+          <td><strong>H08</strong> 미적·미니멀 디자인</td>
+        </tr>
+        <tr>
+          <td><strong>Step 2 · 도시 검색</strong></td>
+          <td><code>/search</code>에서 <code>서을</code>(오타) 또는 동네 입력</td>
+          <td><code>'서울'을 찾으셨나요?</code> 제안 칩 + 최근 검색 원클릭</td>
+          <td><strong>H05</strong> 오류 방지 · <strong>H07</strong> 유연성·효율성</td>
+        </tr>
+        <tr>
+          <td><strong>Step 3 · 날씨 확인</strong></td>
+          <td>현재 기온·체감·습도·미세먼지·풍속 조회</td>
+          <td>스켈레톤 후 초대형 기온 + 원형 상태 게이지 + 나침반</td>
+          <td><strong>H01</strong> 시스템 상태 가시성</td>
+        </tr>
+        <tr>
+          <td><strong>Step 4 · 코디 추천</strong></td>
+          <td>기온에 맞는 오늘의 복장 확인</td>
+          <td>색상 기반 기온 스케일 바 + 사용자 맞춤 의상 카드</td>
+          <td><strong>H06</strong> 기억보다 직관적 인식</td>
+        </tr>
+        <tr>
+          <td><strong>Step 5 · 주간 예보</strong></td>
+          <td>시간대별 추이 및 5일·10일 예보 확인</td>
+          <td><code>오늘·내일·모레</code> 자연어 표기 + 우산 필요 알림 배너</td>
+          <td><strong>H02</strong> 사용자 일상 언어 일치</td>
+        </tr>
+        <tr>
+          <td><strong>Step 6 · 제어·복구</strong></td>
+          <td>즐겨찾기 등록/삭제 및 오류 시 재요청</td>
+          <td>별표 토스트 피드백 + 오류 화면 <code>[다시 시도]</code> 버튼</td>
+          <td><strong>H03</strong> 사용자 제어 · <strong>H09</strong> 오류 복구</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <span>02 · UX Storyboard &amp; Heuristics</span>
+      <span>03 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: DEMO STEP 1 -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 01 / 06 · 홈 진입 &amp; 사용자 맞춤 컨텍스트</span>
+    <h2>Step 1. 홈 진입 — 사용자 프로필과 3대 핵심 진입점</h2>
+    <p class="sub">불필요한 메뉴 깊이를 제거하고, 로그인된 사용자(김재호)의 선호 스타일과 주요 도시 진입점을 첫 화면에 배치했습니다.</p>
+
+    <div class="demo-layout">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span></div>
+          <span class="url-pill">https://weather-outfit.apps.grok.bot/</span>
+          <span class="user-chip">👤 김재호 님 (2024136091)</span>
+        </div>
+        <div class="browser-body">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong style="font-size:12pt; color:#0f172a;">안녕하세요, 김재호 님 👋</strong>
+              <div style="font-size:8.3pt; color:#64748b;">맞춤 프로필: 20대 · 캐주얼 스타일 · 기준 지역: 성남시</div>
+            </div>
+            <span class="badge b-blue">실시간 연동 중</span>
+          </div>
+          <div class="search-input">
+            <span style="color:#64748b; font-weight:500;">🔍 도시명 또는 읍·면·동을 검색하세요 (예: 서울, 애월읍, 역삼동)</span>
+            <span class="badge b-blue">검색</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:8.2pt;">
+            <strong style="color:#475569;">빠른 진입:</strong>
+            <span class="badge b-green">📍 내 현재 위치</span>
+            <span class="badge b-blue">⭐ 서울특별시 (14°)</span>
+            <span class="badge b-blue">⭐ 성남시 (13°)</span>
+            <span class="badge b-blue">⭐ 부산광역시 (18°)</span>
+          </div>
+          <div style="background:linear-gradient(135deg,#0284c7,#38bdf8); color:#fff; border-radius:11px; padding:12px 14px; margin-top:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:8.5pt; opacity:0.9;">📍 성남시 · 맑음</div>
+                <div style="font-size:22pt; font-weight:800; line-height:1.1;">13°C <span style="font-size:9.5pt; font-weight:600;">(체감 12°C · ↑16° ↓5°)</span></div>
+              </div>
+              <div style="text-align:right; font-size:8.8pt;">
+                <strong>오늘의 한줄 코디</strong><br/>가벼운 니트 + 트렌치코트 추천
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tint" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>시연 확인 포인트</h3>
+          <ul>
+            <li><strong>사용자 식별 표시:</strong> 상단 헤더와 인사말에 <code>김재호 님 (2024136091)</code> 및 선호 스타일(<code>20대 · 캐주얼</code>) 상시 노출</li>
+            <li><strong>3대 진입점 통합 (H08):</strong> ① 도시 검색창, ② 내 현재 위치(GPS), ③ 즐겨찾기 도시 칩을 한 시야에 배치</li>
+            <li><strong>메뉴 Depth 단축:</strong> 기존처럼 사이드 메뉴를 여러 번 열지 않고도 상단 칩 탭 한 번으로 도시 즉시 전환</li>
+          </ul>
+        </div>
+        <div style="background:#ffffff; border-radius:8px; padding:9px 11px; font-size:8.5pt; border:1px solid #c7d2fe;">
+          <strong>Before → After:</strong> 단순 기온 표기에서 <em>사용자 맞춤 인사 + 즉시 행동 가능한 코디 요약</em>으로 첫인상 개선
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>시연 Step 01 · 홈 화면 및 사용자 컨텍스트</span>
+      <span>04 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: DEMO STEP 2 (/search) -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 02 / 06 · /search 오타 복구 &amp; 읍·면·동 검색</span>
+    <h2>Step 2. 도시 검색 — 오타 자동 제안(<code>서을 → 서울</code>) 및 동네 검색</h2>
+    <p class="sub"><code>weather-outfit.apps.grok.bot/search</code> 경로에서 오타 입력 시 빈 화면 대신 수정 제안 칩을 즉시 제시합니다.</p>
+
+    <div class="demo-layout">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span></div>
+          <span class="url-pill">https://weather-outfit.apps.grok.bot/search?q=서을</span>
+          <span class="user-chip">👤 김재호 님</span>
+        </div>
+        <div class="browser-body">
+          <div class="search-input">
+            <span>🔍 서을</span>
+            <span style="font-size:8pt; color:#64748b;">✕ 지우기</span>
+          </div>
+
+          <div style="background:#eff6ff; border:1.5px solid #60a5fa; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:9.2pt;">
+              💡 입력하신 <strong>'서을'</strong> 대신 <strong>'서울특별시'</strong>를 찾으셨나요?
+            </div>
+            <span style="background:#2563eb; color:#fff; padding:4px 10px; border-radius:7px; font-size:8.2pt; font-weight:700;">'서울' 바로 선택 →</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;">
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px;">
+              <strong style="font-size:8.4pt; color:#0f172a;">읍·면·동 세부 검색 지원</strong>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                <span class="badge b-blue">제주 애월읍</span>
+                <span class="badge b-blue">대구 가창면</span>
+                <span class="badge b-blue">강남 역삼동</span>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px;">
+              <strong style="font-size:8.4pt; color:#0f172a;">김재호 님의 최근 검색</strong>
+              <div style="font-size:8.2pt; color:#475569; margin-top:5px;">
+                🕘 성남시 중원구 <span style="float:right; color:#94a3b8;">✕</span><br/>
+                🕘 서울특별시 <span style="float:right; color:#94a3b8;">✕</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tint" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>시연 확인 포인트</h3>
+          <ul>
+            <li><strong>오타 복구 UX (H05 · H09):</strong> 급하게 타자를 치다 <code>서을</code>을 입력해도 <em>"검색 결과 없음"</em>으로 끝나지 않고 원클릭 교정 칩 노출</li>
+            <li><strong>읍·면·동 단위 확장:</strong> 대도시뿐 아니라 <code>애월읍 · 가창면 · 역삼동</code> 등 실생활 동네 단위 날씨 즉시 탐색</li>
+            <li><strong>최근 검색 재사용 (H07):</strong> 사용자별 최근 검색 기록을 보존하고 개별 삭제(<code>✕</code>) 지원</li>
+          </ul>
+        </div>
+        <div style="background:#ffffff; border-radius:8px; padding:9px 11px; font-size:8.5pt; border:1px solid #c7d2fe;">
+          <strong>휴리스틱 효과:</strong> 재입력 타이핑 횟수를 0회로 줄여 모바일 검색 이탈 방지
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>시연 Step 02 · /search 오타 제안 및 동네 검색</span>
+      <span>05 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: DEMO STEP 3 -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 03 / 06 · 실시간 기상 대시보드 시각화</span>
+    <h2>Step 3. 날씨 확인 — 초대형 기온 · 원형 게이지 · 풍속 나침반</h2>
+    <p class="sub">스켈레톤 로딩 후 최상단 기온과 상태별 원형 게이지(안전/주의/경고), 나침반 풍속 카드를 한눈에 보여줍니다.</p>
+
+    <div class="demo-layout">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span></div>
+          <span class="url-pill">https://weather-outfit.apps.grok.bot/search?city=서울특별시</span>
+          <span class="user-chip">👤 김재호 님</span>
+        </div>
+        <div class="browser-body" style="background:linear-gradient(165deg,#0f172a,#1e3a8a); color:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <div>
+              <div style="font-size:9pt; color:#93c5fd;">📍 서울특별시 · ☀️ 맑음 (실시간 동적 테마)</div>
+              <div style="font-size:32pt; font-weight:800; line-height:1.05;">14°C</div>
+            </div>
+            <div style="text-align:right; font-size:9pt;">
+              <strong>↑ 최고 17°   ↓ 최저 6°</strong><br/>
+              <span style="color:#cbd5e1;">체감온도 12.8°C · 어제보다 2° 낮음</span>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px;">
+            <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:9px; text-align:center;">
+              <div style="font-size:8pt; color:#cbd5e1;">습도 원형 게이지</div>
+              <div style="font-size:15pt; font-weight:800; margin:3px 0;">55%</div>
+              <span class="badge b-green">쾌적 · 안전</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:9px; text-align:center;">
+              <div style="font-size:8pt; color:#cbd5e1;">미세먼지 (PM10)</div>
+              <div style="font-size:15pt; font-weight:800; margin:3px 0;">48 ㎍/㎥</div>
+              <span class="badge b-amber">보통 · 주의</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:9px; text-align:center;">
+              <div style="font-size:8pt; color:#cbd5e1;">풍속 · 바람 방향</div>
+              <div style="font-size:14pt; font-weight:800; margin:3px 0;">🧭 4.2 m/s</div>
+              <span class="badge b-blue">북서풍 (NW)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tint" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>시연 확인 포인트</h3>
+          <ul>
+            <li><strong>정보 위계 확립:</strong> 현재 기온을 가장 큰 폰트(32pt+)로 상단 배치하고 <code>↑최고 / ↓최저</code> 화살표 병기</li>
+            <li><strong>색상 상태 게이지 (H01):</strong> 숫자를 읽지 않아도 초록(안전)·주황(주의)·빨강(경고) 배지로 위험도 1초 파악</li>
+            <li><strong>풍속 나침반 &amp; 동적 배경:</strong> 맑음/비/눈/밤 상태에 따라 배경 테마가 자연스럽게 전환되어 날씨 체감 향상</li>
+          </ul>
+        </div>
+        <div style="background:#ffffff; border-radius:8px; padding:9px 11px; font-size:8.5pt; border:1px solid #c7d2fe;">
+          <strong>과제 지침 100% 반영:</strong> <code>Assignments.pptx</code> 3~4쪽의 메인 기온·원형 게이지·나침반 지침 구현
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>시연 Step 03 · 시각화 기상 대시보드</span>
+      <span>06 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: DEMO STEP 4 -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 04 / 06 · 기온 색 구간 코디 &amp; AI 스타일 추천</span>
+    <h2>Step 4. 코디 추천 — 기온 스케일 바와 사용자 맞춤 아웃핏</h2>
+    <p class="sub">단순 온도 숫자 대신 색상 구간 바로 현재 기온 위치를 보여주고, 김재호 님의 스타일에 맞는 상·하의·외투를 제안합니다.</p>
+
+    <div class="demo-layout">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span></div>
+          <span class="url-pill">https://weather-outfit.apps.grok.bot/search?city=서울특별시#outfit</span>
+          <span class="user-chip">👤 김재호 님 (20대·캐주얼)</span>
+        </div>
+        <div class="browser-body">
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:9px 11px;">
+            <div style="display:flex; justify-content:space-between; font-size:8.3pt; font-weight:700; margin-bottom:5px;">
+              <span>기온 색 구간 스케일 바</span>
+              <span style="color:#425de8;">현재 체감 13°C 구간 (12~16°C)</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:4px; font-size:7.4pt; text-align:center; color:#fff; font-weight:700;">
+              <div style="background:#1d4ed8; padding:4px; border-radius:5px; opacity:0.45;">≤4° 패딩</div>
+              <div style="background:#0284c7; padding:4px; border-radius:5px; opacity:0.45;">5~8° 코트</div>
+              <div style="background:#0d9488; padding:4px; border-radius:5px; opacity:0.45;">9~11° 자켓</div>
+              <div style="background:#425de8; padding:4px; border-radius:5px; outline:2.5px solid #0f172a;">12~16° 가디건</div>
+              <div style="background:#f59e0b; padding:4px; border-radius:5px; opacity:0.45;">17~22° 긴팔</div>
+              <div style="background:#ef4444; padding:4px; border-radius:5px; opacity:0.45;">23°+ 반팔</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px; text-align:center;">
+              <div style="font-size:18pt;">🧥</div>
+              <strong style="font-size:8.6pt;">아우터 · 트렌치/자켓</strong>
+              <p style="font-size:7.6pt; color:#64748b;">일교차 대비 방풍 외투</p>
+            </div>
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px; text-align:center;">
+              <div style="font-size:18pt;">🧶</div>
+              <strong style="font-size:8.6pt;">상의 · 가벼운 니트</strong>
+              <p style="font-size:7.6pt; color:#64748b;">실내외 온도차 레이어드</p>
+            </div>
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px; text-align:center;">
+              <div style="font-size:18pt;">👖</div>
+              <strong style="font-size:8.6pt;">하의 · 데님/슬랙스</strong>
+              <p style="font-size:7.6pt; color:#64748b;">활동성 좋은 캐주얼 핏</p>
+            </div>
+          </div>
+
+          <div style="background:#0f172a; color:#f8fafc; border-radius:9px; padding:8px 11px; font-size:8.2pt;">
+            ✨ <strong>Gemini AI 코디 멘트 (김재호 님 맞춤):</strong> "낮에는 14°C로 선선하지만 해가 지면 6°C까지 떨어집니다. 니트 위에 탈착하기 편한 자켓이나 트렌치코트를 걸치세요."
+          </div>
+        </div>
+      </div>
+
+      <div class="card tint" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>시연 확인 포인트</h3>
+          <ul>
+            <li><strong>기억 대신 인식 (H06):</strong> "13도에 뭘 입지?" 고민할 필요 없이 하이라이트된 기온 색상 구간에서 즉시 복장 확인</li>
+            <li><strong>사용자 프로필 결합:</strong> 로그인된 <code>김재호 님 (20대 · 캐주얼)</code> 조건과 실시간 일교차를 함께 반영</li>
+            <li><strong>무중단 폴백 보장:</strong> Gemini API 지연 시에도 6단계 온도 규칙 폴백이 즉시 작동해 빈 화면 발생 0건</li>
+          </ul>
+        </div>
+        <div style="background:#ffffff; border-radius:8px; padding:9px 11px; font-size:8.5pt; border:1px solid #c7d2fe;">
+          <strong>판단의 단절 해결:</strong> 기상 확인 → 외출 복장 결정까지 한 화면 안에서 완결
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>시연 Step 04 · 기온 색 구간 및 맞춤 코디</span>
+      <span>07 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: DEMO STEP 5 -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 05 / 06 · 시간별 그래프 &amp; 5일 예보 / 우산 안내</span>
+    <h2>Step 5. 예보 &amp; 우산 안내 — 24시간 그래프와 자연어 주간 예보</h2>
+    <p class="sub">24시간 예보(선형 그래프 카드)와 5일 주간 예보(오늘·내일·모레 리스트)의 시각적 경계를 명확히 분리했습니다.</p>
+
+    <div class="demo-layout">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span></div>
+          <span class="url-pill">https://weather-outfit.apps.grok.bot/search?city=서울특별시#forecast</span>
+          <span class="user-chip">👤 김재호 님</span>
+        </div>
+        <div class="browser-body">
+          <div style="background:#dbeafe; border:1px solid #60a5fa; color:#1e3a8a; border-radius:9px; padding:7px 11px; font-size:8.6pt; font-weight:700;">
+            ☔ 우산 안내: 내일(수) 오후 비 예보(강수확률 80%)가 있습니다. 외출 시 우산을 챙기세요!
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 11px;">
+            <strong style="font-size:8.4pt;">24시간 기온 그래프 + 아이콘 결합형 카드</strong>
+            <svg viewBox="0 0 360 40" style="width:100%; height:36px; margin-top:3px;">
+              <polyline fill="none" stroke="#425de8" stroke-width="2.5" points="25,28 95,18 165,10 235,15 305,26 345,32"/>
+              <circle cx="25" cy="28" r="3.5" fill="#425de8"/><circle cx="95" cy="18" r="3.5" fill="#425de8"/>
+              <circle cx="165" cy="10" r="3.5" fill="#425de8"/><circle cx="235" cy="15" r="3.5" fill="#425de8"/>
+              <circle cx="305" cy="26" r="3.5" fill="#425de8"/><circle cx="345" cy="32" r="3.5" fill="#425de8"/>
+            </svg>
+            <div style="display:grid; grid-template-columns:repeat(6,1fr); text-align:center; font-size:7.6pt; color:#475569;">
+              <span>12시 ☀️12°</span><span>15시 ☀️15°</span><span>18시 ⛅17°</span><span>21시 🌙14°</span><span>00시 🌙10°</span><span>03시 🌙7°</span>
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 11px; font-size:8.2pt;">
+            <strong>5일 주간 예보 (자연어 표기)</strong>
+            <div style="display:grid; grid-template-columns:1.2fr 1fr 1.5fr; gap:4px; margin-top:4px; color:#334155;">
+              <div><strong>오늘</strong> (화)</div><div>☀️ 맑음</div><div>↓6° ━━━●━ ↑17°</div>
+              <div><strong>내일</strong> (수)</div><div>🌧️ 비 (80%)</div><div>↓8° ━━●━━ ↑13°</div>
+              <div><strong>모레</strong> (목)</div><div>⛅ 구름조금</div><div>↓3° ━●━━━ ↑12°</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tint" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>시연 확인 포인트</h3>
+          <ul>
+            <li><strong>예보 구간 경계 분리:</strong> 24시간은 <em>선형 그래프 카드</em>로, 5일 예보는 <em>가로 온도 범위 바</em>로 분리해 탐색 피로 제거</li>
+            <li><strong>일상 언어 사용 (H02):</strong> 날짜 숫자('12/09')만 적는 대신 <code>오늘 · 내일 · 모레</code> 자연어 라벨 우선 표기</li>
+            <li><strong>행동 유도 배너:</strong> 강수 확률이 높은 날 상단에 <code>☔ 우산 안내</code> 배너를 자동 노출</li>
+          </ul>
+        </div>
+        <div style="background:#ffffff; border-radius:8px; padding:9px 11px; font-size:8.5pt; border:1px solid #c7d2fe;">
+          <strong>정보 분산 해결:</strong> 시간대별 기온 하강 시점과 우산 휴대 여부를 스크롤 없이 파악
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>시연 Step 05 · 24시간 그래프 및 주간 예보/우산 안내</span>
+      <span>08 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: DEMO STEP 6 -->
+  <section class="slide">
+    <span class="eyebrow">시연 STEP 06 / 06 · 즐겨찾기 제어 &amp; 네트워크 오류 복구 UX</span>
+    <h2>Step 6. 사용자 제어 &amp; 실패 복구 — 즐겨찾기 토스트 · <code>[다시 시도]</code></h2>
+    <p class="sub">즐겨찾기 추가/삭제 피드백과 네트워크 단절 시 멈추지 않는 원클릭 오류 복구 화면을 함께 구현했습니다.</p>
+
+    <div class="grid2" style="flex:1;">
+      <div class="browser">
+        <div class="browser-bar">
+          <span>⭐ 즐겨찾기 등록 · 기록 삭제 (H03)</span>
+          <span class="user-chip">👤 김재호 님</span>
+        </div>
+        <div class="browser-body">
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>📍 서울특별시 · 14°C</strong>
+              <span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:999px; font-size:8pt; font-weight:700;">★ 즐겨찾기 저장됨</span>
+            </div>
+            <p style="font-size:8.2pt; color:#64748b; margin-top:5px;">별표(★) 탭 시 즉시 등록되며, 다시 탭하거나 목록에서 <code>✕</code>를 눌러 언제든 해제할 수 있습니다.</p>
+          </div>
+          <div style="margin-top:auto; background:#0f172a; color:#fff; padding:8px 12px; border-radius:999px; font-size:8.4pt; text-align:center;">
+            ✅ 김재호 님의 즐겨찾기에 '서울특별시'가 저장되었습니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <span>⚠️ 네트워크 오류 복구 뷰 (H09 · _buildErrorView)</span>
+          <span class="badge b-red">오류 복구 시연</span>
+        </div>
+        <div class="browser-body" style="justify-content:center; align-items:center; text-align:center;">
+          <div style="background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:16px 20px; width:100%;">
+            <div style="font-size:22pt;">☁️⚡</div>
+            <strong style="font-size:10.5pt; color:#dc2626; display:block; margin-top:4px;">날씨 정보를 불러오지 못했습니다</strong>
+            <p style="font-size:8.4pt; color:#64748b; margin:6px 0 12px;">네트워크 연결 상태를 확인한 뒤 아래 버튼을 눌러 다시 요청해 주세요.</p>
+            <span style="display:inline-block; background:#ef4444; color:#fff; padding:7px 18px; border-radius:8px; font-size:8.8pt; font-weight:700;">↻ 다시 시도</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top:10px;">
+      <span>시연 Step 06 · 사용자 제어(H03) 및 오류 복구(H09)</span>
+      <span>09 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: RESPONSIVE WEB & GALAXY S24+ -->
+  <section class="slide">
+    <span class="eyebrow">04 · RESPONSIVE DESIGN (DESKTOP &amp; GALAXY S24+)</span>
+    <h2>포트폴리오 웹사이트 &amp; Galaxy S24+ (412×915) 반응형 검증</h2>
+    <p class="sub">데스크톱(1440×900)과 모바일(Galaxy S24+ · 412×915) 모두에서 잘림 없이 동일한 정보 위계로 동작합니다.</p>
+
+    <div class="grid2" style="flex:1; align-items:center;">
+      <div class="card" style="text-align:center; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+        <img src="file:///C:/Users/User/Desktop/프로젝트_UX_UI_개선_발표자료/OpenWeatherMap_웹_메인화면.png" alt="웹 메인화면" style="max-height:112mm; width:auto; max-width:100%; margin:0 auto; border-radius:8px; border:1px solid #cbd5e1;" />
+        <div style="font-size:8.6pt; color:#334155; margin-top:6px;"><strong>데스크톱 포트폴리오 웹 (1440×900)</strong> · 좌측 요약 + 우측 실시간 인터랙티브 대시보드</div>
+      </div>
+      <div class="card" style="text-align:center; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+        <img src="file:///C:/Users/User/Desktop/프로젝트_UX_UI_개선_발표자료/OpenWeatherMap_모바일_메인화면.png" alt="모바일 메인화면" style="max-height:112mm; width:auto; max-width:100%; margin:0 auto; border-radius:8px; border:1px solid #cbd5e1;" />
+        <div style="font-size:8.6pt; color:#334155; margin-top:6px;"><strong>모바일 반응형 뷰 (Galaxy S24+ · 412×915 기준)</strong> · 단일 열 재배치로 가로 잘림 0건</div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top:10px;">
+      <span>04 · Responsive Web &amp; Mobile Screenshots</span>
+      <span>10 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: CODE FIXES & VERIFICATION -->
+  <section class="slide">
+    <span class="eyebrow">05 · IMPLEMENTATION &amp; VERIFICATION LOGS</span>
+    <h2>실제 코드 사용성 결함 개선 및 테스트 검증 결과</h2>
+    <p class="sub">화면 설계뿐 아니라 실제 프론트엔드·백엔드 코드의 사용성 결함을 수정하고 정적 분석·테스트를 통과했습니다.</p>
+
+    <table style="margin-bottom:12px;">
+      <thead>
+        <tr>
+          <th style="width:18%;">개선 항목</th>
+          <th style="width:38%;">개선 전 (Before)</th>
+          <th style="width:44%;">개선 후 (After)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>오류 복구 위젯</strong></td>
+          <td>API 실패 시 빨간 에러 문구만 뜨고 재요청 불가</td>
+          <td>공통 <code>_buildErrorView()</code> 추출 + <strong>[다시 시도]</strong> 버튼 제공</td>
+        </tr>
+        <tr>
+          <td><strong>주소 입력 안내</strong></td>
+          <td>우편번호 버튼 클릭 시 개발자용 TODO 문구 노출</td>
+          <td>사용자 친화적 안내 다이얼로그 및 직접 입력 검증으로 교체</td>
+        </tr>
+        <tr>
+          <td><strong>로그인·이미지</strong></td>
+          <td>모바일 키보드 올라올 때 하단 오버플로우 위험</td>
+          <td><code>SingleChildScrollView</code>, 비밀번호 보기 토글, <code>errorBuilder</code> 적용</td>
+        </tr>
+        <tr>
+          <td><strong>AI 추천 안정성</strong></td>
+          <td>구형 SDK 의존 및 크레딧 소진 시 500 에러 중단</td>
+          <td><code>@google/genai</code> (<code>gemini-4-hydrogen</code>) 전환 + 기온별 규칙 폴백</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid3">
+      <div class="card tint"><h3>정적 분석</h3><p><code>flutter analyze</code><br/><span class="badge b-green">PASS</span> <strong>0 error</strong> 통과</p></div>
+      <div class="card tint"><h3>위젯 테스트</h3><p><code>flutter test</code><br/><span class="badge b-green">PASS</span> <strong>All tests passed!</strong></p></div>
+      <div class="card tint"><h3>웹·PDF 배포</h3><p>GitHub Pages (<code>gh-pages</code>)<br/><span class="badge b-green">PASS</span> <strong>HTTP 200 OK</strong></p></div>
+    </div>
+
+    <div class="footer">
+      <span>05 · Code Improvements &amp; Verification</span>
+      <span>11 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: CLOSING -->
+  <section class="slide dark">
+    <span class="eyebrow">06 · SUMMARY &amp; SUBMISSION LINKS</span>
+    <h1>감사합니다.<br/><span class="hl">데이터에서 행동까지 이어지는 UX</span>를 설계했습니다.</h1>
+    <p class="sub" style="font-size:11.5pt; margin-top:10px;">
+      기온 확인 → 코디 결정 → 우산 준비 → 오류 복구까지 끊기지 않는 기상 경험을 완성했습니다.
+    </p>
+
+    <div class="grid2" style="margin-top:12mm;">
+      <div class="card dark-card">
+        <h3>기말과제 최종 제출물</h3>
+        <ul>
+          <li><strong>포트폴리오 웹사이트:</strong> <code>https://kim3080.github.io/Weatheroutfitmap/</code></li>
+          <li><strong>검색·코디 서비스:</strong> <code>https://weather-outfit.apps.grok.bot/search</code></li>
+          <li><strong>GitHub 저장소:</strong> <code>https://github.com/kim3080/Weatheroutfitmap</code></li>
+          <li><strong>제출 파일:</strong> 시연 발표자료 PDF(12p) + 포트폴리오 PDF(15p) + 메인화면 캡처</li>
+        </ul>
+      </div>
+      <div class="card dark-card">
+        <h3>발표자 정보</h3>
+        <ul>
+          <li><strong>이름 / 학번:</strong> 김재호 (2024136091)</li>
+          <li><strong>소속:</strong> 신구대학교 컴퓨터소프트웨어과</li>
+          <li><strong>이메일:</strong> 2024136091@g.shingu.ac.kr</li>
+          <li><strong>담당 역할:</strong> UX/UI 문제 진단, 6단계 스토리보드·시각화 설계, 오류 복구 구현 및 검증</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Thank You · Q &amp; A · 김재호 (2024136091)</span>
+      <span>12 / 12</span>
+    </div>
+  </section>
+
+</body>
+</html>
